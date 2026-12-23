@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# 本地数据库与运行日志（运行 init_db.py 可重新生成）
+grain_store.db
+*.sqlite
+*.sqlite3
+logs/
+*.log
+
+# IDE / 编辑器
+.idea/
+.vscode/
+
+# 备份与临时文件
+_work/
+wheels/
+*.zip
+*.tmp
+
+# 系统文件
+Thumbs.db
+.DS_Store

@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}运行数据管理{% endblock %}
+{% block page_title %}设备模拟运行数据管理{% endblock %}
+{% block content %}
+<div class="panel">
+  <div class="toolbar">
+    <select class="form-control" id="f-device" style="width:220px;"><option value="">全部设备</option></select>
+    <select class="form-control" id="f-status" style="width:120px;">
+      <option value="">全部状态</option>
+      <option value="normal">正常</option>
+      <option value="warning">预警</option>
+      <option value="fault">故障</option>
+      <option value="stopped">停机</option>
+    </select>
+    <input class="form-control" id="f-start" type="date" style="width:150px;">
+    <span>至</span>
+    <input class="form-control" id="f-end" type="date" style="width:150px;">
+    <button class="btn btn-primary" id="btn-search">查询</button>
+    <button class="btn btn-default" id="btn-reset">重置</button>
+    <span class="spacer"></span>
+    <button class="btn btn-primary" id="btn-add" data-roles="admin,operator">＋ 手工录入数据</button>
+  </div>
+  <div class="table-wrap" style="box-shadow:none;">
+    <table class="data-table">
+      <thead>
+      <tr><th>采集时间</th><th>设备编号</th><th>设备名称</th><th>转速/线速(m/min)</th>
+        <th>温度(℃)</th><th>负载率(%)</th><th>电流(A)</th><th>状态</th><th>操作</th></tr>
+      </thead>
+      <tbody id="tbody"><tr><td colspan="9" class="empty">加载中…</td></tr></tbody>
+    </table>
+  </div>
+  <div class="pagination" id="pager"></div>
+</div>
+
+<div class="modal-mask" id="record-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span id="modal-title">手工录入运行数据</span>
+      <span class="modal-close" onclick="hideModal('record-modal')">×</span>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="r-id">
+      <div class="form-group">
+        <label>所属设备 *</label>
+        <select class="form-control" id="r-device"></select>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>转速/线速(m/min)</label><input class="form-control" id="r-speed" type="number" step="0.1"></div>
+        <div class="form-group"><label>温度(℃)</label><input class="form-control" id="r-temp" type="number" step="0.1"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>负载率(%)</label><input class="form-control" id="r-load" type="number" step="0.1"></div>
+        <div class="form-group"><label>电机电流(A)</label><input class="form-control" id="r-current" type="number" step="0.1"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>运行状态 *</label>
+          <select class="form-control" id="r-status">
+            <option value="normal">正常</option><option value="warning">预警</option>
+            <option value="fault">故障</option><option value="stopped">停机</option>
+          </select>
+        </div>
+        <div class="form-group"><label>采集时间</label><input class="form-control" id="r-time" type="datetime-local" step="1"></div>
+      </div>
+      <div class="form-group"><label>备注</label><input class="form-control" id="r-remark"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-default" onclick="hideModal('record-modal')">取消</button>
+      <button class="btn btn-primary" id="btn-save">保存</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/admin/records.js"></script>
+{% endblock %}

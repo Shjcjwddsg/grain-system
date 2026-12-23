@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>登录 - 粮仓输送装卸设备三维可视化管理系统</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<div class="login-wrap">
+  <div class="login-box">
+    <div class="login-logo">粮仓输送装卸设备运行状态</div>
+    <div class="login-logo" style="font-size:18px;">三维可视化管理系统</div>
+    <div class="login-sub">浙江倍特储粮 · 设备运维监控演示平台</div>
+    <form id="login-form">
+      <div class="form-group">
+        <label>登录账号</label>
+        <input class="form-control" id="username" placeholder="请输入账号" autocomplete="username" required>
+      </div>
+      <div class="form-group">
+        <label>登录密码</label>
+        <input class="form-control" id="password" type="password" placeholder="请输入密码"
+               autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">登 录</button>
+    </form>
+    <div class="login-tip">
+      演示账号：管理员 admin / admin123<br>
+      运维员 operator1 / oper123 ｜ 浏览员 viewer1 / view123
+    </div>
+  </div>
+</div>
+<script src="/static/js/common.js"></script>
+<script>
+  // 已登录则直接进入三维监控页
+  if (Auth.isLogin) location.href = '/viewer';
+  document.getElementById('login-form').onsubmit = async (e) => {
+    e.preventDefault();
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+    try {
+      const data = await apiPost('/api/auth/login', { username, password });
+      Auth.set(data.token, data.user);
+      toast('登录成功，正在进入系统…', 'success');
+      setTimeout(() => location.href = '/viewer', 400);
+    } catch (err) {
+      toast(err.message, 'error');
+    }
+  };
+</script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}设备台账管理{% endblock %}
+{% block page_title %}粮仓输送装卸设备台账管理{% endblock %}
+{% block content %}
+<div class="panel">
+  <div class="toolbar">
+    <input class="form-control" id="f-keyword" placeholder="设备编号/名称/型号" style="width:200px;">
+    <select class="form-control" id="f-type" style="width:150px;"><option value="">全部类型</option></select>
+    <select class="form-control" id="f-status" style="width:120px;">
+      <option value="">全部状态</option>
+      <option value="normal">正常</option>
+      <option value="warning">预警</option>
+      <option value="fault">故障</option>
+      <option value="stopped">停机</option>
+    </select>
+    <button class="btn btn-primary" id="btn-search">查询</button>
+    <button class="btn btn-default" id="btn-reset">重置</button>
+    <span class="spacer"></span>
+    <button class="btn btn-primary" id="btn-add" data-roles="admin,operator">＋ 新增设备</button>
+    <a class="btn btn-default" href="/viewer" target="_blank">打开三维监控</a>
+  </div>
+
+  <div class="table-wrap" style="box-shadow:none;">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>设备编号</th><th>设备名称</th><th>类型</th><th>型号规格</th><th>安装位置</th>
+          <th>额定速度</th><th>最新温度</th><th>最新转速</th><th>当前状态</th><th>场景坐标(X,Z)</th><th>操作</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"><tr><td colspan="11" class="empty">加载中…</td></tr></tbody>
+    </table>
+  </div>
+  <div class="pagination" id="pager"></div>
+</div>
+
+<!-- 新增/编辑设备弹窗 -->
+<div class="modal-mask" id="device-modal">
+  <div class="modal wide">
+    <div class="modal-header">
+      <span id="modal-title">新增设备</span>
+      <span class="modal-close" onclick="hideModal('device-modal')">×</span>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="d-id">
+      <div class="form-row">
+        <div class="form-group"><label>设备编号 *</label><input class="form-control" id="d-code"></div>
+        <div class="form-group"><label>设备名称 *</label><input class="form-control" id="d-name"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>设备类型 *</label>
+          <select class="form-control" id="d-type"></select>
+        </div>
+        <div class="form-group"><label>型号规格</label><input class="form-control" id="d-spec"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>生产厂家</label><input class="form-control" id="d-maker"></div>
+        <div class="form-group"><label>安装粮仓位置 *</label><input class="form-control" id="d-warehouse"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>安装日期</label><input class="form-control" id="d-date" type="date"></div>
+        <div class="form-group"><label>额定速度(m/min)</label><input class="form-control" id="d-rated" type="number" step="0.1"></div>
+        <div class="form-group">
+          <label>运行状态</label>
+          <select class="form-control" id="d-status">
+            <option value="normal">正常</option>
+            <option value="warning">预警</option>
+            <option value="fault">故障</option>
+            <option value="stopped">停机</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>场景 X 坐标（米）</label><input class="form-control" id="d-x" type="number" step="0.1" value="0"></div>
+        <div class="form-group"><label>场景 Z 坐标（米）</label><input class="form-control" id="d-z" type="number" step="0.1" value="0"></div>
+        <div class="form-group"><label>朝向角度（度）</label><input class="form-control" id="d-ry" type="number" step="1" value="0"></div>
+      </div>
+      <div class="form-group"><label>备注</label><input class="form-control" id="d-remark"></div>
+      <div class="muted" style="font-size:12px;">提示：修改坐标/朝向/状态后保存，三维监控场景将在下次刷新时同步更新；状态色为正常绿、预警黄、故障红、停机灰。</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-default" onclick="hideModal('device-modal')">取消</button>
+      <button class="btn btn-primary" id="btn-save">保存</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/admin/devices.js"></script>
+{% endblock %}

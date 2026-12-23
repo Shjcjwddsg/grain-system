@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>三维可视化监控 - 粮仓输送装卸设备监管平台</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "/static/vendor/three/three.module.js",
+      "three/addons/": "/static/vendor/three/"
+    }
+  }
+  </script>
+</head>
+<body>
+<div class="viewer-layout">
+  <div class="viewer-canvas-wrap">
+    <canvas id="three-canvas"></canvas>
+
+    <!-- 左上角：设备运行动画开关 -->
+    <div class="anim-switch" id="anim-switch" title="设备运行动画开关（快捷键 A）">
+      <span class="as-title"><i class="as-dot"></i>设备动画</span>
+      <label class="as-toggle">
+        <input type="checkbox" id="anim-toggle" checked>
+        <span class="as-slider"></span>
+      </label>
+      <span class="as-state" id="anim-state">运行中</span>
+    </div>
+
+    <div class="viewer-toolbar">
+      <div class="tb-group">
+        <button id="btn-reset" title="复位视角 (R)">复位</button>
+        <button id="btn-rotate" title="自动旋转 (空格)">自动旋转：关</button>
+        <button id="btn-roof" title="隐藏/显示厂房屋顶墙面">透视厂房：关</button>
+        <button id="btn-bloom" title="开关发光后期效果">光效：开</button>
+        <button id="btn-light" title="灯光与昼夜设置 (L)">灯光</button>
+        <button id="btn-reload" title="立即刷新数据">刷新数据</button>
+      </div>
+      <div class="tb-group">
+        <span class="tb-label">视角</span>
+        <button data-view="0" title="快捷键 1">全景</button>
+        <button data-view="1" title="快捷键 2">俯视</button>
+        <button data-view="2" title="快捷键 3">皮带线</button>
+        <button data-view="3" title="快捷键 4">提升机</button>
+      </div>
+      <div class="tb-group">
+        <button id="btn-tour" class="btn-tour" title="依次聚焦异常设备 (I)">一键巡检</button>
+        <a class="tb-link" href="/dashboard">管理后台</a>
+        <a class="tb-link" href="/screen" target="_blank">数据大屏</a>
+      </div>
+    </div>
+
+    <div class="viewer-tip">
+      左键拖拽旋转 ｜ 右键拖拽平移 ｜ 滚轮缩放 ｜ 单击设备查看档案与实时参数 ｜ 快捷键：1-4 视角、R 复位、I 巡检、空格 自动旋转
+    </div>
+
+    <div id="tour-banner" class="tour-banner"></div>
+    <div id="fps">FPS: --</div>
+    <div id="sync-mode" class="sync-mode">连接中…</div>
+    <div id="tooltip" class="scene-tooltip"></div>
+
+    <!-- 环境与灯光面板 -->
+    <div class="light-panel" id="light-panel">
+      <div class="lp-title">环境与灯光</div>
+      <div class="lp-row">
+        <span class="lp-label">时间</span>
+        <input type="range" id="lp-hour" min="0" max="24" step="0.1" value="16.6">
+        <b id="lp-hour-text">16:36</b>
+      </div>
+      <div class="lp-presets">
+        <button data-hour="6.2">清晨</button>
+        <button data-hour="12">正午</button>
+        <button data-hour="17.8">黄昏</button>
+        <button data-hour="22">夜晚</button>
+      </div>
+      <div class="lp-row">
+        <span class="lp-label">色温</span>
+        <input type="range" id="lp-temp" min="2500" max="7000" step="50" value="4200">
+        <b id="lp-temp-text">4200K</b>
+      </div>
+      <div class="lp-row">
+        <span class="lp-label">光强</span>
+        <input type="range" id="lp-int" min="30" max="200" step="5" value="100">
+        <b id="lp-int-text">100%</b>
+      </div>
+      <label class="lp-check"><input type="checkbox" id="lp-auto" checked> 昼夜自动循环（约 4 分钟一天）</label>
+    </div>
+
+    <!-- 设备信息面板 -->
+    <div class="info-panel" id="info-panel">
+      <div class="ip-head">
+        <b id="ip-title">设备详情</b>
+        <span class="ip-close" id="ip-close">×</span>
+      </div>
+      <div class="ip-tabs">
+        <button class="ip-tab active" data-tab="profile">档案</button>
+        <button class="ip-tab" data-tab="realtime">实时</button>
+        <button class="ip-tab" data-tab="trend">趋势</button>
+        <button class="ip-tab" data-tab="alerts">告警</button>
+      </div>
+      <div class="ip-body">
+        <div class="ip-pane active" data-pane="profile">
+          <div class="info-row"><span class="k">设备编号</span><span class="v" id="ip-code"></span></div>
+          <div class="info-row"><span class="k">设备名称</span><span class="v" id="ip-name"></span></div>
+          <div class="info-row"><span class="k">设备类型</span><span class="v" id="ip-type"></span></div>
+          <div class="info-row"><span class="k">型号规格</span><span class="v" id="ip-spec"></span></div>
+          <div class="info-row"><span class="k">生产厂家</span><span class="v" id="ip-maker"></span></div>
+          <div class="info-row"><span class="k">安装位置</span><span class="v" id="ip-wh"></span></div>
+          <div class="info-row"><span class="k">安装日期</span><span class="v" id="ip-date"></span></div>
+          <div class="info-row"><span class="k">额定速度</span><span class="v" id="ip-rated"></span></div>
+          <div class="info-row"><span class="k">运行状态</span><span class="v" id="ip-status"></span></div>
+        </div>
+        <div class="ip-pane" data-pane="realtime">
+          <div class="metric-grid">
+            <div class="metric-box"><div class="m-val" id="ip-speed">--</div><div class="m-label">转速 m/min</div></div>
+            <div class="metric-box"><div class="m-val" id="ip-temp">--</div><div class="m-label">温度 ℃</div></div>
+            <div class="metric-box"><div class="m-val" id="ip-load">--</div><div class="m-label">负载率 %</div></div>
+            <div class="metric-box"><div class="m-val" id="ip-current">--</div><div class="m-label">电流 A</div></div>
+          </div>
+          <div class="info-row"><span class="k">最近采集时间</span><span class="v" id="ip-time" style="font-size:12px;">--</span></div>
+          <div class="info-row"><span class="k">未处理告警</span><span class="v" id="ip-unhandled">--</span></div>
+          <canvas id="ip-spark" width="296" height="60" style="width:100%;margin-top:8px;"></canvas>
+          <div class="muted" style="font-size:11px;margin-top:4px;">▲ 最近 30 个采集点温度曲线（℃）</div>
+        </div>
+        <div class="ip-pane" data-pane="trend">
+          <div class="trend-head">
+            <span class="muted">温度 / 转速 / 负载趋势</span>
+            <select id="ip-trend-hours" class="mini-select">
+              <option value="6">近 6 小时</option>
+              <option value="24">近 24 小时</option>
+              <option value="168">近 7 天</option>
+            </select>
+          </div>
+          <div id="ip-trend" class="ip-trend"></div>
+          <div class="trend-stats" id="ip-trend-stats"></div>
+        </div>
+        <div class="ip-pane" data-pane="alerts">
+          <div id="ip-alerts" class="ip-alerts"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 右侧设备列表 -->
+  <aside class="viewer-side">
+    <div class="side-header">
+      <h2>设备状态列表</h2>
+      <div class="legend">
+        <span><i style="background:#22c55e;"></i>正常</span>
+        <span><i style="background:#eab308;"></i>预警</span>
+        <span><i style="background:#ef4444;"></i>故障</span>
+        <span><i style="background:#94a3b8;"></i>停机</span>
+      </div>
+      <div class="side-filter">
+        <input id="dev-search" class="side-search" placeholder="搜索编号 / 名称…">
+        <select id="dev-status-filter" class="side-select">
+          <option value="">全部</option>
+          <option value="normal">正常</option>
+          <option value="warning">预警</option>
+          <option value="fault">故障</option>
+          <option value="stopped">停机</option>
+        </select>
+      </div>
+      <div class="side-sync">实时推送 ｜ <span id="sync-time">--:--:--</span></div>
+    </div>
+    <div class="device-list" id="device-list"></div>
+    <div class="side-foot">
+      <a class="back-link" href="javascript:Auth.logout()">退出当前账号</a>
+    </div>
+  </aside>
+</div>
+
+<script src="/static/js/common.js"></script>
+<script src="/static/vendor/echarts.min.js"></script>
+<script type="module" src="/static/js/viewer/main.js"></script>
+</body>
+</html>

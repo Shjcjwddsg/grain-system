@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}异常告警管理{% endblock %}
+{% block page_title %}设备异常告警记录管理{% endblock %}
+{% block content %}
+<div class="panel">
+  <div class="toolbar">
+    <select class="form-control" id="f-device" style="width:220px;"><option value="">全部设备</option></select>
+    <select class="form-control" id="f-level" style="width:120px;">
+      <option value="">全部级别</option>
+      <option value="warning">预警</option>
+      <option value="fault">故障</option>
+    </select>
+    <select class="form-control" id="f-handled" style="width:130px;">
+      <option value="">处理状态</option>
+      <option value="0">未处理</option>
+      <option value="1">已处理</option>
+    </select>
+    <input class="form-control" id="f-keyword" placeholder="告警类型/内容关键字" style="width:200px;">
+    <button class="btn btn-primary" id="btn-search">查询</button>
+    <button class="btn btn-default" id="btn-reset">重置</button>
+    <span class="spacer"></span>
+    <button class="btn btn-primary" id="btn-add" data-roles="admin,operator">＋ 人工登记告警</button>
+  </div>
+  <div class="table-wrap" style="box-shadow:none;">
+    <table class="data-table">
+      <thead>
+      <tr><th>发生时间</th><th>设备编号</th><th>设备名称</th><th>告警类型</th><th>级别</th>
+        <th>告警内容</th><th>处理状态</th><th>处理人/时间</th><th>操作</th></tr>
+      </thead>
+      <tbody id="tbody"><tr><td colspan="9" class="empty">加载中…</td></tr></tbody>
+    </table>
+  </div>
+  <div class="pagination" id="pager"></div>
+</div>
+
+<!-- 登记告警弹窗 -->
+<div class="modal-mask" id="alert-modal">
+  <div class="modal">
+    <div class="modal-header"><span>人工登记异常告警</span>
+      <span class="modal-close" onclick="hideModal('alert-modal')">×</span></div>
+    <div class="modal-body">
+      <div class="form-group"><label>所属设备 *</label><select class="form-control" id="a-device"></select></div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>告警类型 *</label>
+          <select class="form-control" id="a-type">
+            <option>温度超限</option><option>转速异常</option><option>负载过载</option>
+            <option>设备停机</option><option>皮带跑偏</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>告警级别 *</label>
+          <select class="form-control" id="a-level">
+            <option value="warning">预警（设备变黄）</option>
+            <option value="fault">故障（设备变红）</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label>告警内容 *</label><input class="form-control" id="a-content"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-default" onclick="hideModal('alert-modal')">取消</button>
+      <button class="btn btn-primary" id="btn-save">登记</button>
+    </div>
+  </div>
+</div>
+
+<!-- 处理告警弹窗 -->
+<div class="modal-mask" id="handle-modal">
+  <div class="modal">
+    <div class="modal-header"><span>处理异常告警</span>
+      <span class="modal-close" onclick="hideModal('handle-modal')">×</span></div>
+    <div class="modal-body">
+      <div id="handle-info" style="background:#f8fafc;border-radius:8px;padding:12px;margin-bottom:14px;font-size:13px;line-height:2;"></div>
+      <input type="hidden" id="h-id">
+      <div class="form-group"><label>处理说明 *</label>
+        <textarea class="form-control" id="h-remark" rows="4"
+          placeholder="请填写现场检查情况、处置措施与结果，例如：现场检查发现张紧轮轴承缺油，加注润滑脂后温度恢复正常"></textarea></div>
+      <div class="muted" style="font-size:12px;">提交后若该设备无其他未处理告警，三维场景中设备将自动恢复为正常（绿色）。</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-default" onclick="hideModal('handle-modal')">取消</button>
+      <button class="btn btn-primary" id="btn-handle">提交处理结果</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/admin/alerts.js"></script>
+{% endblock %}
