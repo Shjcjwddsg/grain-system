@@ -19,6 +19,8 @@ from .models import db, Device, RunRecord, AlertRecord
 _pending_ticks = {}
 # 历史抽样计数器：每 100 个采集周期执行一次历史数据抽样
 _thin_counter = 0
+# 采集写库互斥锁：后台采集线程与“立即采集”接口不能同时写库
+_tick_lock = threading.Lock()
 # 告警类型候选
 _WARNING_TYPES = ["温度超限", "转速异常", "负载过载", "皮带跑偏"]
 _FAULT_TYPES = ["温度超限", "设备停机", "转速异常"]
@@ -82,7 +84,18 @@ def _open_alert(device, status):
 
 
 def _tick(app):
-    """单次模拟周期"""
+    """单次采集周期（带锁，避免后台线程与手动采集并发写库）"""
+    with _tick_lock:
+        _run_tick(app)
+
+
+def collect_once(app):
+    """供传感系统“立即采集”调用：同步执行一个采集周期并写入数据端"""
+    _tick(app)
+
+
+def _run_tick(app):
+    """单次模拟周期的实际逻辑"""
     with app.app_context():
         devices = Device.query.all()
         for d in devices:

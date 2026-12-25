@@ -33,10 +33,11 @@ async function loadList() {
       <td>${r.current_a}</td>
       <td>${statusTag(r.status)}</td>
       <td class="ops">
-        ${Auth.canWrite ? `<button class="btn btn-default btn-sm" onclick='openEdit(${r.id})'>编辑</button>
-        <button class="btn btn-danger btn-sm" onclick='delRecord(${r.id})'>删除</button>` : ''}
+        ${Auth.canWrite ? `<button class="row-btn" title="编辑" aria-label="编辑" onclick='openEdit(${r.id})'><i data-ico="edit"></i></button>
+        <button class="row-btn danger" title="删除" aria-label="删除" onclick='delRecord(${r.id})'><i data-ico="trash"></i></button>` : ''}
       </td>
-    </tr>`).join('') : '<tr><td colspan="9" class="empty">未查询到运行数据</td></tr>';
+    </tr>`).join('') : '<tr><td colspan="9" class="empty">无数据</td></tr>';
+  if (window.applyIcons) applyIcons(tbody);
   renderPagination(document.getElementById('pager'), page, data.total, size, p => { page = p; loadList(); });
 }
 

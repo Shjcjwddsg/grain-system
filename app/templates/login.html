@@ -9,27 +9,25 @@
 <body>
 <div class="login-wrap">
   <div class="login-box">
-    <div class="login-logo">粮仓输送装卸设备运行状态</div>
-    <div class="login-logo" style="font-size:18px;">三维可视化管理系统</div>
-    <div class="login-sub">浙江倍特储粮 · 设备运维监控演示平台</div>
+    <div class="login-brand"><span class="login-mark"><i data-ico="package"></i></span></div>
+    <div class="login-title">倍特储粮 · 设备监管</div>
+    <div class="login-sub">粮仓输送装卸设备三维可视化</div>
     <form id="login-form">
-      <div class="form-group">
-        <label>登录账号</label>
-        <input class="form-control" id="username" placeholder="请输入账号" autocomplete="username" required>
+      <div class="input-icon">
+        <i data-ico="user"></i>
+        <input class="form-control" id="username" placeholder="账号" autocomplete="username" required>
       </div>
-      <div class="form-group">
-        <label>登录密码</label>
-        <input class="form-control" id="password" type="password" placeholder="请输入密码"
+      <div class="input-icon">
+        <i data-ico="lock"></i>
+        <input class="form-control" id="password" type="password" placeholder="密码"
                autocomplete="current-password" required>
       </div>
-      <button type="submit" class="btn btn-primary btn-block">登 录</button>
+      <button type="submit" class="btn btn-primary btn-block"><i data-ico="log-in"></i>登录</button>
     </form>
-    <div class="login-tip">
-      演示账号：管理员 admin / admin123<br>
-      运维员 operator1 / oper123 ｜ 浏览员 viewer1 / view123
-    </div>
+    <div class="login-tip" title="运维员 operator1 / oper123 ｜ 浏览员 viewer1 / view123">admin / admin123</div>
   </div>
 </div>
+<script src="/static/js/icons.js"></script>
 <script src="/static/js/common.js"></script>
 <script>
   // 已登录则直接进入三维监控页

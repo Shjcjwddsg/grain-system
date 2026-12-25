@@ -45,6 +45,12 @@ def viewer_page():
     return render_template("viewer.html", active="viewer")
 
 
+@pages_bp.route("/sensors")
+def sensors_page():
+    """传感系统：传感器实时采集与数据端更新"""
+    return render_template("sensors.html", active="sensors")
+
+
 @pages_bp.route("/screen")
 def screen_page():
     """全屏数据大屏"""

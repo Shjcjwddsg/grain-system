@@ -20,6 +20,7 @@ if (!window.Auth || !Auth.isLogin) location.href = '/login';
 const STATUS_COLOR = { normal: 0x22c55e, warning: 0xeab308, fault: 0xef4444, stopped: 0x94a3b8 };
 const STATUS_HEX = { normal: '#22c55e', warning: '#eab308', fault: '#ef4444', stopped: '#94a3b8' };
 const STATUS_NAME = { normal: '正常', warning: '预警', fault: '故障', stopped: '停机' };
+const DEV_ICON = { belt_conveyor: 'move', bucket_elevator: 'arrow-up', unloader: 'truck' };
 const RING_RADIUS = { belt_conveyor: 3.4, bucket_elevator: 1.5, unloader: 1.9 };
 
 /* ---------------- 渲染器 / 场景 / 相机 ---------------- */
@@ -605,9 +606,11 @@ function renderDeviceList(devices) {
   el.innerHTML = list.length ? list.map(d => `
     <div class="dev-item" data-id="${d.id}">
       <span class="dev-dot" style="background:${STATUS_HEX[d.status]};box-shadow:0 0 8px ${STATUS_HEX[d.status]};"></span>
+      <span class="dev-type" title="${escapeHtml(d.device_type_name)}"><i data-ico="${DEV_ICON[d.device_type] || 'box'}"></i></span>
       <span class="dev-name">${escapeHtml(d.device_name)}<br><span class="dev-code">${d.device_code} · ${escapeHtml(d.warehouse)}</span></span>
       <span class="dev-state" style="color:${STATUS_HEX[d.status]}">${STATUS_NAME[d.status]}</span>
     </div>`).join('') : '<div class="dev-empty">没有匹配的设备</div>';
+  if (window.applyIcons) window.applyIcons(el);
   el.querySelectorAll('.dev-item').forEach(item => {
     item.onclick = () => selectDevice(parseInt(item.dataset.id), true);
   });
@@ -857,6 +860,12 @@ function setTourBanner(text) {
   tourBanner.style.display = text ? 'block' : 'none';
 }
 
+function setTourBtn(active) {
+  tourBtn.classList.toggle('touring', active);
+  tourBtn.innerHTML = window.icon(active ? 'stop' : 'play');
+  tourBtn.title = active ? '停止巡检 (I)' : '一键巡检 (I)';
+}
+
 function startTour() {
   const all = [...deviceMap.values()].map(s => s.data);
   const abnormal = all.filter(d => d.status === 'warning' || d.status === 'fault')
@@ -864,8 +873,7 @@ function startTour() {
   const list = abnormal.length ? abnormal : all;
   if (!list.length) { toast('场景中暂无设备', 'error'); return; }
   tour = { active: true, list, idx: 0, timer: null };
-  tourBtn.textContent = '停止巡检';
-  tourBtn.classList.add('touring');
+  setTourBtn(true);
   if (!abnormal.length) toast('当前无异常设备，改为巡场全部设备', 'info', 2500);
   nextTourStep();
 }
@@ -883,8 +891,7 @@ function nextTourStep() {
 function stopTour() {
   tour.active = false;
   if (tour.timer) clearTimeout(tour.timer);
-  tourBtn.textContent = '一键巡检';
-  tourBtn.classList.remove('touring');
+  setTourBtn(false);
   setTourBanner('');
 }
 
@@ -893,20 +900,35 @@ document.getElementById('btn-reset').onclick = () => goView(0);
 document.getElementById('btn-rotate').onclick = function () {
   controls.autoRotate = !controls.autoRotate;
   controls.autoRotateSpeed = 0.8;
-  this.textContent = '自动旋转：' + (controls.autoRotate ? '开' : '关');
+  this.classList.toggle('on', controls.autoRotate);
+  this.title = '自动旋转：' + (controls.autoRotate ? '开' : '关') + ' (空格)';
 };
 document.getElementById('btn-roof').onclick = function () {
   setRoofTransparent(!roofTransparent);
-  this.textContent = '透视厂房：' + (roofTransparent ? '开' : '关');
+  this.classList.toggle('on', roofTransparent);
+  this.title = '透视厂房：' + (roofTransparent ? '开' : '关');
 };
 document.getElementById('btn-bloom').onclick = function () {
   if (!composer) { toast('当前浏览器不支持后期效果', 'error'); return; }
   bloomOn = !bloomOn;
-  this.textContent = '光效：' + (bloomOn ? '开' : '关');
+  this.classList.toggle('on', bloomOn);
+  this.title = '光效：' + (bloomOn ? '开' : '关');
 };
 document.getElementById('btn-reload').onclick = () => { pullScene(); toast('已请求最新数据', 'info', 1200); };
 document.getElementById('btn-tour').onclick = () => { tour.active ? stopTour() : startTour(); };
 document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => goView(parseInt(b.dataset.view)));
+
+/* 操作说明浮层 */
+const helpPop = document.getElementById('help-pop');
+document.getElementById('btn-help').onclick = (e) => {
+  e.stopPropagation();
+  const willShow = !helpPop.classList.contains('show');
+  helpPop.classList.toggle('show');
+  if (willShow) lightPanel.classList.remove('show');
+};
+document.addEventListener('click', (e) => {
+  if (helpPop.classList.contains('show') && !helpPop.contains(e.target)) helpPop.classList.remove('show');
+});
 
 /* ---------------- 环境与灯光面板 ---------------- */
 const lightPanel = document.getElementById('light-panel');
@@ -933,7 +955,10 @@ function syncLightUi() {
   intText.textContent = Math.round(lighting.intensity * 100) + '%';
   autoCheck.checked = lighting.auto;
 }
-document.getElementById('btn-light').onclick = () => { lightPanel.classList.toggle('show'); };
+document.getElementById('btn-light').onclick = () => {
+  lightPanel.classList.toggle('show');
+  if (lightPanel.classList.contains('show')) helpPop.classList.remove('show');
+};
 hourSlider.addEventListener('input', e => {
   lighting.hour = parseFloat(e.target.value);
   lighting.auto = false;
@@ -996,8 +1021,9 @@ window.addEventListener('keydown', e => {
 
 /* ---------------- 场景数据应用（SSE / 轮询共用） ---------------- */
 const syncModeEl = document.getElementById('sync-mode');
+const syncModeTextEl = document.getElementById('sync-mode-text');
 function setSyncMode(text, cls) {
-  syncModeEl.textContent = text;
+  if (syncModeTextEl) syncModeTextEl.textContent = text; else syncModeEl.textContent = text;
   syncModeEl.className = 'sync-mode ' + (cls || '');
 }
 
@@ -1053,29 +1079,29 @@ let pollTimer = null;
 let lastSceneAt = 0;
 
 function startSSE() {
-  if (!window.EventSource) { startPolling('浏览器不支持 SSE，已切换轮询'); return; }
-  setSyncMode('SSE 连接中…', '');
+  if (!window.EventSource) { startPolling('浏览器不支持推送，已改用轮询'); return; }
+  setSyncMode('连接中…', '');
   try {
     sse = new EventSource('/api/stream/scene?token=' + encodeURIComponent(Auth.token));
-  } catch (e) { startPolling('SSE 连接失败，已切换轮询'); return; }
-  sse.onopen = () => { sseFailures = 0; setSyncMode('SSE 实时', 'ok'); };
+  } catch (e) { startPolling('推送连接失败，已改用轮询'); return; }
+  sse.onopen = () => { sseFailures = 0; setSyncMode('实时', 'ok'); };
   sse.addEventListener('scene', ev => {
     try {
       const data = JSON.parse(ev.data);
       lastSceneAt = Date.now();
-      setSyncMode('SSE 实时', 'ok');
+      setSyncMode('实时', 'ok');
       applySceneData(data);
     } catch (e) { /* 忽略单条解析错误 */ }
   });
   sse.onerror = () => {
     sseFailures++;
-    setSyncMode('SSE 重连中…', 'warn');
-    if (sseFailures >= 3) { stopSSE(); startPolling('SSE 不可用，已切换轮询（5 秒）'); }
+    setSyncMode('重连中…', 'warn');
+    if (sseFailures >= 3) { stopSSE(); startPolling('推送不可用，已改用轮询'); }
   };
   setInterval(() => {
     if (sse && lastSceneAt && Date.now() - lastSceneAt > 25000) {
       stopSSE();
-      startPolling('推送超时，已切换轮询（5 秒）');
+      startPolling('推送超时，已改用轮询');
     }
   }, 10000);
 }
@@ -1086,11 +1112,11 @@ function stopSSE() {
 
 function startPolling(reason) {
   if (pollTimer) return;
-  setSyncMode(reason || '轮询（5 秒）', 'poll');
+  setSyncMode(reason || '轮询', 'poll');
   if (reason) toast(reason, 'info', 3000);
   const run = async () => {
     try { const data = await apiGet('/api/dashboard/scene'); await applySceneData(data); }
-    catch (e) { setSyncMode('连接中断，重试中…', 'warn'); }
+    catch (e) { setSyncMode('连接中断', 'warn'); }
   };
   run();
   pollTimer = setInterval(run, 5000);
@@ -1218,11 +1244,12 @@ window.addEventListener('resize', () => {
     const data = await apiGet('/api/dashboard/scene');
     await applySceneData(data);
     requestAnimationFrame(animate);
-    startSSE();
+    // 可用 URL 参数 ?nosse=1 强制使用轮询（调试/截图/代理环境不支持 SSE 时）
+    if (/[?&]nosse=1/.test(location.search)) startPolling(); else startSSE();
     toast('三维场景加载完成，共 ' + data.devices.length + ' 台设备', 'success', 2500);
   } catch (e) {
     toast('场景数据加载失败：' + e.message, 'error', 4000);
     requestAnimationFrame(animate);
-    startPolling('初始加载失败，使用轮询');
+    startPolling('加载失败，改用轮询');
   }
 })();

@@ -1,29 +1,42 @@
 {% extends "base.html" %}
-{% block title %}历史趋势 - 粮仓设备监管平台{% endblock %}
-{% block page_title %}历史趋势分析{% endblock %}
+{% block title %}历史趋势{% endblock %}
+{% block page_icon %}trending-up{% endblock %}
+{% block page_title %}历史趋势{% endblock %}
 {% block content %}
 <div class="toolbar">
-  <select id="tr-device" class="form-control" style="width:280px;"></select>
-  <select id="tr-hours" class="form-control" style="width:150px;">
+  <select id="tr-device" class="form-control" style="width:270px;" title="设备"></select>
+  <select id="tr-hours" class="form-control" style="width:140px;" title="时间范围">
     <option value="6">近 6 小时</option>
     <option value="24" selected>近 24 小时</option>
     <option value="168">近 7 天</option>
   </select>
-  <button class="btn btn-primary" id="tr-query">查询</button>
+  <button class="icon-btn btn-primary" id="tr-query" title="查询" aria-label="查询"><i data-ico="search"></i></button>
   <span class="spacer"></span>
-  <button class="btn btn-default" id="tr-export-records">导出运行记录 CSV</button>
-  <button class="btn btn-default" id="tr-export-alerts">导出告警记录 CSV</button>
+  <button class="icon-btn" id="tr-export-records" title="导出运行记录 CSV" aria-label="导出运行记录"><i data-ico="download"></i></button>
+  <button class="icon-btn" id="tr-export-alerts" title="导出告警记录 CSV" aria-label="导出告警记录"><i data-ico="bell"></i></button>
 </div>
 
 <div class="stat-grid" style="grid-template-columns: repeat(4, 1fr);">
-  <div class="stat-card"><div class="label">平均温度（℃）</div><div class="value red" id="tr-temp-avg">-</div></div>
-  <div class="stat-card"><div class="label">最高温度（℃）</div><div class="value red" id="tr-temp-max">-</div></div>
-  <div class="stat-card"><div class="label">平均转速</div><div class="value blue" id="tr-speed-avg">-</div></div>
-  <div class="stat-card"><div class="label">平均负载（%）</div><div class="value green" id="tr-load-avg">-</div></div>
+  <div class="stat-card">
+    <span class="stat-ico orange"><i data-ico="thermometer"></i></span>
+    <div class="stat-body"><div class="label">平均温度</div><div class="value red" id="tr-temp-avg">-</div></div>
+  </div>
+  <div class="stat-card">
+    <span class="stat-ico red"><i data-ico="flame"></i></span>
+    <div class="stat-body"><div class="label">最高温度</div><div class="value red" id="tr-temp-max">-</div></div>
+  </div>
+  <div class="stat-card">
+    <span class="stat-ico blue"><i data-ico="gauge"></i></span>
+    <div class="stat-body"><div class="label">平均转速</div><div class="value blue" id="tr-speed-avg">-</div></div>
+  </div>
+  <div class="stat-card">
+    <span class="stat-ico green"><i data-ico="percent"></i></span>
+    <div class="stat-body"><div class="label">平均负载</div><div class="value green" id="tr-load-avg">-</div></div>
+  </div>
 </div>
 
 <div class="panel">
-  <div class="panel-title" id="tr-title">设备运行趋势</div>
+  <div class="panel-title"><i data-ico="trending-up"></i><span id="tr-title">设备运行趋势</span></div>
   <div id="tr-chart" class="chart" style="height:420px;"></div>
 </div>
 {% endblock %}

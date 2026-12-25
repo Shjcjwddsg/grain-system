@@ -14,7 +14,7 @@ function initCharts() {
 }
 
 const AXIS_TEXT = { color: '#b9a37f', fontSize: 11 };
-const SPLIT_LINE = { lineStyle: { color: 'rgba(232,184,75,.16)' } };
+const SPLIT_LINE = { lineStyle: { color: 'rgba(232,184,75,.08)' } };
 
 function renderStatus(s) {
   const data = Object.entries(s.status_count).map(([k, v]) => ({
@@ -25,9 +25,9 @@ function renderStatus(s) {
     legend: { bottom: 0, textStyle: { color: '#e8dcc4', fontSize: 11 } },
     series: [{
       type: 'pie', radius: ['48%', '72%'], center: ['50%', '47%'],
-      label: { color: '#cbd5e1', fontSize: 11, formatter: '{b}\n{c}台' },
+      label: { color: '#cbd5e1', fontSize: 11, formatter: '{b} {c}' },
       labelLine: { lineStyle: { color: '#64748b' } },
-      itemStyle: { borderColor: '#0a1830', borderWidth: 2 },
+      itemStyle: { borderColor: '#1a120b', borderWidth: 2 },
       data
     }]
   }, true);
@@ -39,7 +39,9 @@ function renderType(s) {
   charts.type.setOption({
     tooltip: { trigger: 'axis' },
     grid: { left: 40, right: 16, top: 24, bottom: 28 },
-    xAxis: { type: 'category', data: names, axisLabel: { ...AXIS_TEXT, interval: 0 } },
+    xAxis: { type: 'category', data: names, axisTick: { show: false },
+      axisLabel: { ...AXIS_TEXT, interval: 0 },
+      axisLine: { lineStyle: { color: 'rgba(232,184,75,.18)' } } },
     yAxis: { type: 'value', minInterval: 1, axisLabel: AXIS_TEXT, splitLine: SPLIT_LINE },
     series: [{
       type: 'bar', data: values, barWidth: '42%',
@@ -52,18 +54,19 @@ function renderType(s) {
 function renderTrend(t) {
   charts.trend.setOption({
     tooltip: { trigger: 'axis' },
-    legend: { top: 0, textStyle: { color: '#e8dcc4', fontSize: 11 }, data: ['平均温度(℃)', '平均转速'] },
-    grid: { left: 46, right: 46, top: 32, bottom: 26 },
-    xAxis: { type: 'category', data: t.labels, boundaryGap: false, axisLabel: AXIS_TEXT },
+    legend: { top: 0, textStyle: { color: '#e8dcc4', fontSize: 11 }, data: ['温度', '转速'] },
+    grid: { left: 40, right: 40, top: 34, bottom: 24 },
+    xAxis: { type: 'category', data: t.labels, boundaryGap: false, axisLabel: AXIS_TEXT,
+      axisTick: { show: false }, axisLine: { lineStyle: { color: 'rgba(232,184,75,.18)' } } },
     yAxis: [
-      { type: 'value', name: '温度', nameTextStyle: { color: '#94a3b8' }, axisLabel: AXIS_TEXT, splitLine: SPLIT_LINE },
-      { type: 'value', name: '转速', nameTextStyle: { color: '#94a3b8' }, axisLabel: AXIS_TEXT, splitLine: { show: false } }
+      { type: 'value', axisLabel: AXIS_TEXT, splitLine: SPLIT_LINE },
+      { type: 'value', axisLabel: AXIS_TEXT, splitLine: { show: false } }
     ],
     series: [
-      { name: '平均温度(℃)', type: 'line', smooth: true, symbol: 'none', data: t.temperature,
+      { name: '温度', type: 'line', smooth: true, symbol: 'none', data: t.temperature,
         lineStyle: { width: 2, color: '#f0a35e' }, itemStyle: { color: '#f0a35e' },
-        areaStyle: { color: 'rgba(240,163,94,.14)' } },
-      { name: '平均转速', type: 'line', smooth: true, symbol: 'none', yAxisIndex: 1, data: t.speed,
+        areaStyle: { color: 'rgba(240,163,94,.12)' } },
+      { name: '转速', type: 'line', smooth: true, symbol: 'none', yAxisIndex: 1, data: t.speed,
         lineStyle: { width: 2, color: '#d8c08a' }, itemStyle: { color: '#d8c08a' } }
     ]
   }, true);
@@ -76,9 +79,10 @@ function renderAlerts(list) {
     <div class="sc-alert ${a.alert_level === 'fault' ? '' : 'warning'} ${a.handled ? 'handled' : ''}">
       <span class="a-time">${a.occurred_at.slice(5, 16)}</span>
       <span class="a-code">${esc(a.device_code)}</span>
-      <span class="a-text">${esc(a.alert_type)}：${esc(a.content)}</span>
-      <span class="a-state">${a.handled ? '已处理' : '未处理'}</span>
+      <span class="a-text" title="${esc(a.alert_type)}：${esc(a.content)}">${esc(a.content)}</span>
+      <span class="a-state" title="${a.handled ? '已处理' : '未处理'}"><i data-ico="${a.handled ? 'check-circle' : 'alert-circle'}"></i></span>
     </div>`).join('');
+  if (window.applyIcons) applyIcons(box);
 }
 
 function renderRank(list, metric) {
@@ -90,7 +94,7 @@ function renderRank(list, metric) {
   box.innerHTML = list.map((x, i) => `
     <div class="sc-rank-row">
       <span class="r-idx">${i + 1}</span>
-      <span class="r-name" title="${esc(x.device_name)}">${esc(x.device_code)} · ${esc(x.device_name)}</span>
+      <span class="r-name" title="${esc(x.device_name)}">${esc(x.device_code)}</span>
       <span class="r-bar"><i style="width:${Math.min(100, x[key] / max * 100)}%"></i></span>
       <span class="r-val">${x[key]}${unit}</span>
     </div>`).join('');
@@ -109,7 +113,7 @@ async function loadAll() {
     document.getElementById('sc-warning').textContent = s.status_count.warning || 0;
     document.getElementById('sc-fault').textContent = s.status_count.fault || 0;
     document.getElementById('sc-unhandled').textContent = s.unhandled_alerts;
-    document.getElementById('sc-today').textContent = `今日告警 ${s.today_alerts} 条 · 今日采集 ${s.today_records} 条`;
+    document.getElementById('sc-today').textContent = `告警 ${s.today_alerts} / 采集 ${s.today_records}`;
     renderStatus(s);
     renderType(s);
     renderTrend(t);

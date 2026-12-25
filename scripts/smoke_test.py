@@ -66,9 +66,11 @@ check('设备历史趋势', lambda: req('/api/devices/1/history?hours=6&points=6
 check('导出运行记录CSV', lambda: req('/api/records/export?device_id=1', raw=True))
 check('导出告警记录CSV', lambda: req('/api/alerts/export', raw=True))
 check('三维场景数据', lambda: req('/api/dashboard/scene'), 2000)
+check('传感系统数据', lambda: req('/api/sensors'), 2000)
+check('传感器立即采集', lambda: req('/api/sensors/sample', 'POST', {}), 3000)
 check('用户列表', lambda: req('/api/auth/users'))
 
-for p in ['/login', '/viewer', '/dashboard', '/devices', '/records', '/alerts', '/users', '/screen', '/trends']:
+for p in ['/login', '/viewer', '/dashboard', '/devices', '/records', '/alerts', '/users', '/screen', '/trends', '/sensors']:
     check('页面 %s' % p, lambda p=p: req(p, raw=True), 2000)
 
 assets = ['/static/vendor/three/three.module.js',
@@ -85,6 +87,8 @@ assets = ['/static/vendor/three/three.module.js',
           '/static/js/viewer/main.js',
           '/static/js/screen.js',
           '/static/js/admin/trends.js',
+          '/static/js/admin/sensors.js',
+          '/static/js/icons.js',
           '/static/vendor/echarts.min.js']
 for a in assets:
     check('静态 %s' % a.rsplit('/', 1)[-1], lambda a=a: req(a, raw=True), 3000)

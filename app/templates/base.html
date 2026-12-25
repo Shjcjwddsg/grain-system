@@ -9,42 +9,48 @@
 <body>
 <div class="layout">
   <aside class="sidebar">
-    <div class="brand">
-      倍特储粮设备监管平台
-      <small>Flask + Three.js 三维可视化管理系统</small>
+    <div class="brand" title="倍特储粮设备监管平台">
+      <span class="brand-mark"><i data-ico="package"></i></span>
+      <span class="brand-name">倍特储粮</span>
     </div>
-    <a class="nav-item {% if active=='viewer' %}active{% endif %}" href="/viewer">
-      <span class="icon">◈</span>三维可视化监控
-    </a>
-    <a class="nav-item" href="/screen" target="_blank">
-      <span class="icon">◫</span>数据大屏
-    </a>
-    <a class="nav-item {% if active=='dashboard' %}active{% endif %}" href="/dashboard">
-      <span class="icon">▦</span>运行总览
-    </a>
-    <a class="nav-item {% if active=='trends' %}active{% endif %}" href="/trends">
-      <span class="icon">∿</span>历史趋势
-    </a>
-    <a class="nav-item {% if active=='devices' %}active{% endif %}" href="/devices">
-      <span class="icon">⚙</span>设备台账管理
-    </a>
-    <a class="nav-item {% if active=='records' %}active{% endif %}" href="/records">
-      <span class="icon">≣</span>运行数据管理
-    </a>
-    <a class="nav-item {% if active=='alerts' %}active{% endif %}" href="/alerts">
-      <span class="icon">⚠</span>异常告警管理
-    </a>
-    <a class="nav-item {% if active=='users' %}active{% endif %}" href="/users" data-roles="admin">
-      <span class="icon">☻</span>用户权限管理
-    </a>
+    <nav class="nav">
+      <a class="nav-item {% if active=='viewer' %}active{% endif %}" href="/viewer" title="三维可视化监控">
+        <i data-ico="box"></i><span class="nav-text">三维监控</span>
+      </a>
+      <a class="nav-item" href="/screen" target="_blank" title="全屏数据大屏">
+        <i data-ico="monitor"></i><span class="nav-text">数据大屏</span>
+      </a>
+      <a class="nav-item {% if active=='sensors' %}active{% endif %}" href="/sensors" title="传感系统">
+        <i data-ico="radio"></i><span class="nav-text">传感系统</span>
+      </a>
+      <a class="nav-item {% if active=='dashboard' %}active{% endif %}" href="/dashboard" title="运行总览">
+        <i data-ico="pie-chart"></i><span class="nav-text">运行总览</span>
+      </a>
+      <a class="nav-item {% if active=='trends' %}active{% endif %}" href="/trends" title="历史趋势">
+        <i data-ico="trending-up"></i><span class="nav-text">历史趋势</span>
+      </a>
+      <a class="nav-item {% if active=='devices' %}active{% endif %}" href="/devices" title="设备台账">
+        <i data-ico="server"></i><span class="nav-text">设备台账</span>
+      </a>
+      <a class="nav-item {% if active=='records' %}active{% endif %}" href="/records" title="运行数据">
+        <i data-ico="activity"></i><span class="nav-text">运行数据</span>
+      </a>
+      <a class="nav-item {% if active=='alerts' %}active{% endif %}" href="/alerts" title="异常告警">
+        <i data-ico="alert-triangle"></i><span class="nav-text">异常告警</span>
+      </a>
+      <a class="nav-item {% if active=='users' %}active{% endif %}" href="/users" title="用户权限" data-roles="admin">
+        <i data-ico="users"></i><span class="nav-text">用户权限</span>
+      </a>
+    </nav>
   </aside>
   <div class="main">
     <header class="topbar">
-      <div class="page-title">{% block page_title %}{% endblock %}</div>
+      <div class="page-title"><i data-ico="{% block page_icon %}home{% endblock %}"></i><span>{% block page_title %}{% endblock %}</span></div>
       <div class="user-info">
-        <span class="role-badge" id="top-role">角色</span>
+        <span class="avatar"><i data-ico="user"></i></span>
         <span id="top-username">用户</span>
-        <button class="btn btn-default btn-sm" id="btn-logout">退出登录</button>
+        <span class="role-badge" id="top-role">角色</span>
+        <button class="icon-btn" id="btn-logout" title="退出登录" aria-label="退出登录"><i data-ico="log-out"></i></button>
       </div>
     </header>
     <main class="content">
@@ -52,6 +58,7 @@
     </main>
   </div>
 </div>
+<script src="/static/js/icons.js"></script>
 <script src="/static/js/common.js"></script>
 <script>initLayout();</script>
 {% block scripts %}{% endblock %}

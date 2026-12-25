@@ -13,10 +13,11 @@ async function loadList() {
       <td>${u.enabled ? '<span class="tag tag-normal">启用</span>' : '<span class="tag tag-stopped">禁用</span>'}</td>
       <td class="muted">${u.created_at}</td>
       <td class="ops">
-        <button class="btn btn-default btn-sm" onclick='openEdit(${JSON.stringify(u).replace(/'/g, "&#39;")})'>编辑</button>
-        <button class="btn btn-danger btn-sm" onclick='delUser(${u.id})'>删除</button>
+        <button class="row-btn" title="编辑" aria-label="编辑" onclick='openEdit(${JSON.stringify(u).replace(/'/g, "&#39;")})'><i data-ico="edit"></i></button>
+        <button class="row-btn danger" title="删除" aria-label="删除" onclick='delUser(${u.id})'><i data-ico="trash"></i></button>
       </td>
     </tr>`).join('') : '<tr><td colspan="8" class="empty">暂无用户</td></tr>';
+  if (window.applyIcons) applyIcons(document.getElementById('tbody'));
 }
 
 function openAdd() {

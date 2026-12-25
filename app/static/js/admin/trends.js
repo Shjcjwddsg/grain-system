@@ -17,23 +17,24 @@ async function loadTrend() {
   const data = await apiGet(`/api/devices/${id}/history?hours=${hours}&points=240`);
   const series = data.series || [];
   const d = data.device || {};
-  document.getElementById('tr-title').textContent = `设备运行趋势：${d.device_code || ''} ${d.device_name || ''}`;
+  document.getElementById('tr-title').textContent = `${d.device_code || ''} ${d.device_name || ''}`;
   if (!trChart) trChart = echarts.init(document.getElementById('tr-chart'));
   trChart.setOption({
     tooltip: { trigger: 'axis' },
-    legend: { top: 0, data: ['温度(℃)', '转速(m/min)', '负载率(%)'] },
-    grid: { left: 60, right: 60, top: 44, bottom: 40 },
-    xAxis: { type: 'time', axisLabel: { hideOverlap: true } },
+    legend: { top: 0, data: ['温度', '转速', '负载'] },
+    grid: { left: 46, right: 46, top: 40, bottom: 28 },
+    xAxis: { type: 'time', axisLabel: { hideOverlap: true },
+      axisLine: { lineStyle: { color: 'rgba(168,104,31,.15)' } } },
     yAxis: [
-      { type: 'value', name: '温度 ℃', position: 'left' },
-      { type: 'value', name: '转速 / 负载', position: 'right' }
+      { type: 'value', position: 'left', splitLine: { lineStyle: { color: 'rgba(168,104,31,.08)' } } },
+      { type: 'value', position: 'right', splitLine: { show: false } }
     ],
     series: [
-      { name: '温度(℃)', type: 'line', smooth: true, symbol: 'none', data: series.map(x => [x.ts, x.temperature]),
+      { name: '温度', type: 'line', smooth: true, symbol: 'none', data: series.map(x => [x.ts, x.temperature]),
         lineStyle: { width: 2, color: '#d9772b' }, itemStyle: { color: '#d9772b' } },
-      { name: '转速(m/min)', type: 'line', smooth: true, symbol: 'none', yAxisIndex: 1, data: series.map(x => [x.ts, x.speed]),
+      { name: '转速', type: 'line', smooth: true, symbol: 'none', yAxisIndex: 1, data: series.map(x => [x.ts, x.speed]),
         lineStyle: { width: 2, color: '#8a5520' }, itemStyle: { color: '#8a5520' } },
-      { name: '负载率(%)', type: 'line', smooth: true, symbol: 'none', yAxisIndex: 1, data: series.map(x => [x.ts, x.load_rate]),
+      { name: '负载', type: 'line', smooth: true, symbol: 'none', yAxisIndex: 1, data: series.map(x => [x.ts, x.load_rate]),
         lineStyle: { width: 1.5, color: '#c9a24a', type: 'dashed' }, itemStyle: { color: '#c9a24a' } }
     ]
   }, true);

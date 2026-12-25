@@ -1,58 +1,63 @@
 {% extends "base.html" %}
-{% block title %}运行总览 - 粮仓设备监管平台{% endblock %}
+{% block title %}运行总览{% endblock %}
+{% block page_icon %}pie-chart{% endblock %}
 {% block page_title %}运行总览{% endblock %}
 {% block content %}
 <div class="toolbar">
-  <a class="btn btn-primary" href="/screen" target="_blank">打开数据大屏</a>
-  <a class="btn btn-default" href="/trends">历史趋势与导出</a>
-  <a class="btn btn-default" href="/viewer">三维监控</a>
+  <a class="btn btn-primary btn-compact" href="/screen" target="_blank" title="全屏数据大屏"><i data-ico="monitor"></i>大屏</a>
+  <a class="icon-btn" href="/trends" title="历史趋势" aria-label="历史趋势"><i data-ico="trending-up"></i></a>
+  <a class="icon-btn" href="/viewer" title="三维监控" aria-label="三维监控"><i data-ico="box"></i></a>
+  <a class="icon-btn" href="/sensors" title="传感系统" aria-label="传感系统"><i data-ico="radio"></i></a>
   <span class="spacer"></span>
-  <span class="muted" id="dash-sync" style="font-size:12px;">数据每 30 秒自动刷新</span>
+  <span class="sync-hint" id="dash-sync" title="每 30 秒自动刷新"><i data-ico="refresh-cw"></i><span>30s</span></span>
 </div>
+
 <div class="stat-grid">
   <div class="stat-card">
-    <div class="label">设备总数（台）</div>
-    <div class="value blue" id="st-total">-</div>
+    <span class="stat-ico blue"><i data-ico="server"></i></span>
+    <div class="stat-body"><div class="label">设备</div><div class="value blue" id="st-total">-</div></div>
   </div>
   <div class="stat-card">
-    <div class="label">正常运行</div>
-    <div class="value green" id="st-normal">-</div>
+    <span class="stat-ico green"><i data-ico="check-circle"></i></span>
+    <div class="stat-body"><div class="label">正常</div><div class="value green" id="st-normal">-</div></div>
   </div>
   <div class="stat-card">
-    <div class="label">预警设备</div>
-    <div class="value yellow" id="st-warning">-</div>
+    <span class="stat-ico yellow"><i data-ico="alert-triangle"></i></span>
+    <div class="stat-body"><div class="label">预警</div><div class="value yellow" id="st-warning">-</div></div>
   </div>
   <div class="stat-card">
-    <div class="label">故障设备</div>
-    <div class="value red" id="st-fault">-</div>
+    <span class="stat-ico red"><i data-ico="alert-circle"></i></span>
+    <div class="stat-body"><div class="label">故障</div><div class="value red" id="st-fault">-</div></div>
   </div>
   <div class="stat-card">
-    <div class="label">未处理告警（条）</div>
-    <div class="value red" id="st-unhandled">-</div>
+    <span class="stat-ico red"><i data-ico="bell"></i></span>
+    <div class="stat-body"><div class="label">未处理</div><div class="value red" id="st-unhandled">-</div></div>
   </div>
 </div>
 
 <div class="grid-2">
   <div class="panel">
-    <div class="panel-title">设备状态分布</div>
+    <div class="panel-title"><i data-ico="pie-chart"></i>状态分布</div>
     <div id="chart-status" class="chart"></div>
   </div>
   <div class="panel">
-    <div class="panel-title">设备类型构成</div>
+    <div class="panel-title"><i data-ico="bar-chart"></i>类型构成</div>
     <div id="chart-type" class="chart"></div>
   </div>
 </div>
 
 <div class="panel">
-  <div class="panel-title">近期平均转速 / 温度趋势</div>
+  <div class="panel-title"><i data-ico="activity"></i>转速 / 温度</div>
   <div id="chart-trend" class="chart" style="height:320px;"></div>
 </div>
 
 <div class="panel">
-  <div class="panel-title">最新告警动态 <a href="/alerts" style="margin-left:auto;font-size:12px;color:var(--primary);font-weight:400;">前往处理 →</a></div>
-  <div class="table-wrap" style="box-shadow:none;">
+  <div class="panel-title"><i data-ico="bell"></i>最新告警
+    <a class="panel-link" href="/alerts" title="前往处理" aria-label="前往处理"><i data-ico="arrow-right"></i></a>
+  </div>
+  <div class="table-wrap">
     <table class="data-table">
-      <thead><tr><th>发生时间</th><th>设备编号</th><th>设备名称</th><th>类型</th><th>级别</th><th>内容</th><th>状态</th></tr></thead>
+      <thead><tr><th>时间</th><th>编号</th><th>名称</th><th>类型</th><th>级别</th><th>内容</th><th>状态</th></tr></thead>
       <tbody id="latest-alerts"></tbody>
     </table>
   </div>

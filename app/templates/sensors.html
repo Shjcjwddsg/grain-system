@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}传感系统{% endblock %}
+{% block page_icon %}radio{% endblock %}
+{% block page_title %}传感系统{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <div class="search-box">
+    <i data-ico="search"></i>
+    <input class="form-control" id="sensor-search" placeholder="设备 / 传感器">
+  </div>
+  <select class="form-control" id="sensor-type" style="width:130px;" title="传感器类型">
+    <option value="">全部类型</option>
+  </select>
+  <select class="form-control" id="sensor-state" style="width:120px;" title="传感器状态">
+    <option value="">全部状态</option>
+    <option value="normal">正常</option>
+    <option value="warning">预警</option>
+    <option value="fault">故障</option>
+    <option value="offline">离线</option>
+  </select>
+  <button class="btn btn-primary btn-compact" id="btn-sample" data-roles="admin,operator" title="立即触发一次传感器采集">
+    <i data-ico="zap"></i>立即采集
+  </button>
+  <span class="spacer"></span>
+  <span class="sync-hint" id="sensor-link"><i data-ico="wifi"></i><span>连接中…</span></span>
+</div>
+
+<!-- 数据链路：传感器 → 采集网关 → 数据端 → 展示端 -->
+<div class="sensor-flow">
+  <div class="flow-step">
+    <span class="flow-ico"><i data-ico="radio"></i></span>
+    <div><div class="flow-name">传感器</div><div class="flow-val" id="flow-sensors">-</div></div>
+  </div>
+  <div class="flow-link"></div>
+  <div class="flow-step">
+    <span class="flow-ico"><i data-ico="router"></i></span>
+    <div><div class="flow-name">采集网关</div><div class="flow-val" id="flow-interval">-</div></div>
+  </div>
+  <div class="flow-link"></div>
+  <div class="flow-step">
+    <span class="flow-ico"><i data-ico="database"></i></span>
+    <div><div class="flow-name">数据端</div><div class="flow-val" id="flow-records">-</div></div>
+  </div>
+  <div class="flow-link"></div>
+  <div class="flow-step">
+    <span class="flow-ico"><i data-ico="monitor"></i></span>
+    <div><div class="flow-name">三维 / 大屏</div><div class="flow-val" id="flow-last">-</div></div>
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card">
+    <span class="stat-ico blue"><i data-ico="radio"></i></span>
+    <div class="stat-body"><div class="label">传感器</div><div class="value blue" id="sensor-total">-</div></div>
+  </div>
+  <div class="stat-card">
+    <span class="stat-ico green"><i data-ico="check-circle"></i></span>
+    <div class="stat-body"><div class="label">在线</div><div class="value green" id="sensor-online">-</div></div>
+  </div>
+  <div class="stat-card">
+    <span class="stat-ico yellow"><i data-ico="alert-triangle"></i></span>
+    <div class="stat-body"><div class="label">异常</div><div class="value yellow" id="sensor-abnormal">-</div></div>
+  </div>
+  <div class="stat-card">
+    <span class="stat-ico blue"><i data-ico="activity"></i></span>
+    <div class="stat-body"><div class="label">今日采样</div><div class="value blue" id="sensor-today">-</div></div>
+  </div>
+</div>
+
+<div class="sensor-layout">
+  <div class="panel">
+    <div class="panel-title">
+      <i data-ico="radio"></i>传感器实时读数
+      <span class="count-badge" id="sensor-count">-</span>
+    </div>
+    <div class="sensor-grid" id="sensor-grid"></div>
+  </div>
+  <div class="panel">
+    <div class="panel-title">
+      <i data-ico="database"></i>数据端最新记录
+      <span class="count-badge" id="feed-total">-</span>
+    </div>
+    <div class="feed-list" id="feed-list"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/admin/sensors.js"></script>
+{% endblock %}

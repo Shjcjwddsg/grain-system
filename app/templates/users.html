@@ -1,17 +1,18 @@
 {% extends "base.html" %}
-{% block title %}用户权限管理{% endblock %}
-{% block page_title %}系统用户与角色权限管理{% endblock %}
+{% block title %}用户权限{% endblock %}
+{% block page_icon %}users{% endblock %}
+{% block page_title %}用户权限{% endblock %}
 {% block content %}
 <div class="panel">
   <div class="toolbar">
-    <span class="muted">角色说明：管理员可管理全部数据与用户；运维员可维护设备/数据/告警；浏览员仅可查看三维监控与业务数据。</span>
+    <span class="hint-ico" title="管理员：全部权限；运维员：维护设备/数据/告警；浏览员：只读"><i data-ico="info"></i></span>
     <span class="spacer"></span>
-    <button class="btn btn-primary" id="btn-add">＋ 新增用户</button>
+    <button class="btn btn-primary btn-compact" id="btn-add" title="新增用户"><i data-ico="plus"></i>新增</button>
   </div>
-  <div class="table-wrap" style="box-shadow:none;">
+  <div class="table-wrap">
     <table class="data-table">
-      <thead><tr><th>ID</th><th>登录账号</th><th>姓名</th><th>角色</th><th>联系电话</th>
-        <th>状态</th><th>创建时间</th><th>操作</th></tr></thead>
+      <thead><tr><th>ID</th><th>账号</th><th>姓名</th><th>角色</th><th>电话</th>
+        <th>状态</th><th>创建时间</th><th class="th-ops"></th></tr></thead>
       <tbody id="tbody"><tr><td colspan="8" class="empty">加载中…</td></tr></tbody>
     </table>
   </div>
@@ -20,13 +21,13 @@
 <div class="modal-mask" id="user-modal">
   <div class="modal">
     <div class="modal-header">
-      <span id="modal-title">新增用户</span>
-      <span class="modal-close" onclick="hideModal('user-modal')">×</span>
+      <span class="modal-title"><i data-ico="user"></i><span id="modal-title">新增用户</span></span>
+      <button class="icon-btn modal-close" onclick="hideModal('user-modal')" title="关闭" aria-label="关闭"><i data-ico="x"></i></button>
     </div>
     <div class="modal-body">
       <input type="hidden" id="u-id">
       <div class="form-row">
-        <div class="form-group"><label>登录账号 *</label><input class="form-control" id="u-username"></div>
+        <div class="form-group"><label>账号 *</label><input class="form-control" id="u-username"></div>
         <div class="form-group"><label>姓名 *</label><input class="form-control" id="u-realname"></div>
       </div>
       <div class="form-row">
@@ -38,11 +39,11 @@
             <option value="viewer">浏览员</option>
           </select>
         </div>
-        <div class="form-group"><label>联系电话</label><input class="form-control" id="u-phone"></div>
+        <div class="form-group"><label>电话</label><input class="form-control" id="u-phone"></div>
       </div>
       <div class="form-row">
         <div class="form-group">
-          <label>账号状态</label>
+          <label>状态</label>
           <select class="form-control" id="u-enabled"><option value="1">启用</option><option value="0">禁用</option></select>
         </div>
         <div class="form-group">
@@ -50,7 +51,6 @@
           <input class="form-control" id="u-password" type="text" placeholder="不少于6位">
         </div>
       </div>
-      <div class="muted" style="font-size:12px;">编辑用户时密码框留空表示不修改密码。</div>
     </div>
     <div class="modal-footer">
       <button class="btn btn-default" onclick="hideModal('user-modal')">取消</button>

@@ -11,6 +11,7 @@ from .blueprints.devices import devices_bp
 from .blueprints.records import records_bp
 from .blueprints.alerts import alerts_bp
 from .blueprints.dashboard import dashboard_bp
+from .blueprints.sensors import sensors_bp
 from .blueprints.stream import stream_bp
 from .blueprints.pages import pages_bp
 from . import events
@@ -35,6 +36,7 @@ def create_app(config_class=Config, run_simulator=None):
     app.register_blueprint(records_bp, url_prefix="/api/records")
     app.register_blueprint(alerts_bp, url_prefix="/api/alerts")
     app.register_blueprint(dashboard_bp, url_prefix="/api/dashboard")
+    app.register_blueprint(sensors_bp, url_prefix="/api/sensors")
     app.register_blueprint(stream_bp, url_prefix="/api/stream")
     # 页面与三维场景接口
     app.register_blueprint(pages_bp)

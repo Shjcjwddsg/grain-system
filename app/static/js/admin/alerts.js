@@ -29,11 +29,12 @@ async function loadList() {
       <td>${a.handled ? '<span class="tag tag-handled">已处理</span>' : '<span class="tag tag-unhandled">未处理</span>'}</td>
       <td style="font-size:12px;">${a.handled ? esc(a.handled_by) + '<br><span class="muted">' + a.handled_at + '</span>' : '<span class="muted">—</span>'}</td>
       <td class="ops">
-        ${!a.handled && Auth.canWrite ? `<button class="btn btn-warn btn-sm" onclick='openHandle(${a.id})'>处理</button>` : ''}
-        ${a.handled ? `<span class="muted" title="${esc(a.handle_remark)}" style="font-size:12px;max-width:160px;display:inline-block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(a.handle_remark)}</span>` : ''}
-        ${Auth.canWrite ? `<button class="btn btn-danger btn-sm" onclick='delAlert(${a.id})'>删除</button>` : ''}
+        ${!a.handled && Auth.canWrite ? `<button class="row-btn warn" title="处理" aria-label="处理" onclick='openHandle(${a.id})'><i data-ico="check"></i></button>` : ''}
+        ${a.handled ? `<span class="row-note" title="${esc(a.handle_remark)}"><i data-ico="check-circle"></i></span>` : ''}
+        ${Auth.canWrite ? `<button class="row-btn danger" title="删除" aria-label="删除" onclick='delAlert(${a.id})'><i data-ico="trash"></i></button>` : ''}
       </td>
-    </tr>`).join('') : '<tr><td colspan="9" class="empty">未查询到告警记录</td></tr>';
+    </tr>`).join('') : '<tr><td colspan="9" class="empty">无告警</td></tr>';
+  if (window.applyIcons) applyIcons(tbody);
   renderPagination(document.getElementById('pager'), page, data.total, size, p => { page = p; loadList(); });
 }
 
@@ -72,10 +73,13 @@ async function openHandle(id) {
   const a = list.find(x => x.id === id);
   if (!a) return toast('未找到该告警，请刷新重试', 'error');
   document.getElementById('h-id').value = id;
-  document.getElementById('handle-info').innerHTML =
-    `<b>${esc(a.device_code)} ${esc(a.device_name)}</b><br>` +
-    `类型：${esc(a.alert_type)} ｜ 级别：${a.alert_level === 'fault' ? '故障' : '预警'}<br>` +
-    `发生时间：${a.occurred_at}<br>内容：${esc(a.content)}`;
+  const infoEl = document.getElementById('handle-info');
+  infoEl.innerHTML =
+    `<b>${esc(a.device_code)} ${esc(a.device_name)}</b>` +
+    `<span class="handle-meta"><i data-ico="alert-triangle"></i>${esc(a.alert_type)} · ${a.alert_level === 'fault' ? '故障' : '预警'}</span>` +
+    `<span class="handle-meta"><i data-ico="clock"></i>${a.occurred_at}</span>` +
+    `<span class="handle-meta"><i data-ico="file-text"></i>${esc(a.content)}</span>`;
+  if (window.applyIcons) applyIcons(infoEl);
   document.getElementById('h-remark').value = '';
   showModal('handle-modal');
 }

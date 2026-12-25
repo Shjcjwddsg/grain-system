@@ -537,3 +537,60 @@ def test_config_retention_policy():
     assert Config.RECORDS_DETAIL_HOURS == 6
     assert Config.RECORDS_KEEP_PER_DEVICE >= 3600
     assert Config.RECORDS_HISTORY_BUCKET_MINUTES == 30
+
+
+# ---------------- 传感系统：传感器实时采集 → 数据端 ----------------
+def test_sensor_payload_structure(client, admin_token):
+    """传感器清单与最新读数：每台设备 4 类传感器"""
+    r = client.get('/api/sensors', headers=auth(admin_token))
+    assert r.status_code == 200
+    data = r.get_json()['data']
+    assert {t['key'] for t in data['sensor_types']} == {'temperature', 'speed', 'load', 'current'}
+    summary = data['summary']
+    assert summary['sensor_total'] == summary['device_total'] * 4
+    assert len(data['sensors']) == summary['sensor_total']
+    for key in ('code', 'type', 'unit', 'value', 'state', 'online', 'device_code',
+                'device_status_color', 'collected_at'):
+        assert key in data['sensors'][0]
+    assert data['interval'] >= 1
+    assert 'latest_records' in data and 'today_samples' in summary
+
+
+def test_sensor_requires_login(client):
+    assert client.get('/api/sensors').status_code == 401
+    assert client.post('/api/sensors/sample').status_code == 401
+
+
+def test_sensor_event_stream(client, admin_token):
+    """SSE 推送传感数据（event: sensors）"""
+    r = client.get('/api/stream/sensors?token=' + admin_token, buffered=False)
+    assert r.status_code == 200
+    assert 'text/event-stream' in r.content_type
+    chunk = next(r.response)
+    if isinstance(chunk, bytes):
+        chunk = chunk.decode('utf-8')
+    assert 'event: sensors' in chunk and '"sensor_types"' in chunk
+    r.close()
+
+
+def test_sensor_sample_updates_data(client, admin_token):
+    """立即采集：传感器采样写入数据端，最新记录随之更新"""
+    before = client.get('/api/sensors', headers=auth(admin_token)).get_json()['data']['summary']
+    r = client.post('/api/sensors/sample', headers=auth(admin_token))
+    assert r.status_code == 200
+    data = r.get_json()['data']
+    assert data['collected_devices'] == data['summary']['device_total']
+    assert data['summary']['record_total'] == before['record_total'] + data['collected_devices']
+    assert data['latest_records']
+    assert data['summary']['last_record_time']
+
+
+def test_sensor_sample_forbidden_viewer(client, viewer_token):
+    r = client.post('/api/sensors/sample', headers=auth(viewer_token))
+    assert r.status_code == 403
+
+
+def test_sensor_page(client):
+    html = client.get('/sensors').data
+    assert b'sensors.js' in html
+    assert b'sensor-flow' in html

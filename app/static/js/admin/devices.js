@@ -26,7 +26,7 @@ async function loadList() {
   const data = await apiGet('/api/devices' + qs(params));
   const tbody = document.getElementById('tbody');
   if (!data.list.length) {
-    tbody.innerHTML = '<tr><td colspan="11" class="empty">未查询到符合条件的设备</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="11" class="empty">无设备</td></tr>';
   } else {
     tbody.innerHTML = data.list.map(d => {
       const lr = d.latest_record;
@@ -37,17 +37,18 @@ async function loadList() {
         <td>${esc(d.model_spec)}</td>
         <td>${esc(d.warehouse)}</td>
         <td>${d.rated_speed}</td>
-        <td>${lr ? lr.temperature + ' ℃' : '-'}</td>
+        <td>${lr ? lr.temperature + '℃' : '-'}</td>
         <td>${lr ? lr.speed : '-'}</td>
         <td>${statusTag(d.status)}</td>
         <td class="muted">${d.pos_x}, ${d.pos_z}</td>
         <td class="ops">
-          <button class="btn btn-default btn-sm" onclick='openEdit(${d.id})'>编辑</button>
-          ${Auth.isAdmin ? `<button class="btn btn-danger btn-sm" onclick='delDevice(${d.id})'>删除</button>` : ''}
+          <button class="row-btn" title="编辑" aria-label="编辑" onclick='openEdit(${d.id})'><i data-ico="edit"></i></button>
+          ${Auth.isAdmin ? `<button class="row-btn danger" title="删除" aria-label="删除" onclick='delDevice(${d.id})'><i data-ico="trash"></i></button>` : ''}
         </td>
       </tr>`;
     }).join('');
   }
+  if (window.applyIcons) applyIcons(tbody);
   renderPagination(document.getElementById('pager'), page, data.total, size, p => { page = p; loadList(); });
 }
 

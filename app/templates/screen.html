@@ -9,50 +9,66 @@
 <body class="screen-body">
 <div class="screen-wrap">
   <header class="screen-head">
-    <div class="screen-title">浙江倍特储粮 · 粮仓输送装卸设备运行状态监控大屏</div>
+    <div class="screen-title"><i data-ico="monitor"></i><span>倍特储粮 · 设备监控</span></div>
     <div class="screen-clock" id="screen-clock">--</div>
     <div class="screen-actions">
-      <button id="btn-fs">全屏显示</button>
-      <a href="/dashboard">管理后台</a>
-      <a href="/viewer" target="_blank">三维监控</a>
+      <button class="icon-btn" id="btn-fs" title="全屏" aria-label="全屏"><i data-ico="maximize"></i></button>
+      <a class="icon-btn" href="/dashboard" title="管理后台" aria-label="管理后台"><i data-ico="grid"></i></a>
+      <a class="icon-btn" href="/viewer" target="_blank" title="三维监控" aria-label="三维监控"><i data-ico="box"></i></a>
     </div>
   </header>
 
   <section class="screen-kpis">
-    <div class="sc-kpi"><div class="k-label">设备总数（台）</div><div class="k-val blue" id="sc-total">-</div><div class="k-sub">模拟设备 · 不接现场硬件</div></div>
-    <div class="sc-kpi"><div class="k-label">正常运行</div><div class="k-val green" id="sc-normal">-</div><div class="k-sub">状态正常</div></div>
-    <div class="sc-kpi"><div class="k-label">预警设备</div><div class="k-val yellow" id="sc-warning">-</div><div class="k-sub">需关注</div></div>
-    <div class="sc-kpi"><div class="k-label">故障设备</div><div class="k-val red" id="sc-fault">-</div><div class="k-sub">需立即处理</div></div>
-    <div class="sc-kpi"><div class="k-label">未处理告警（条）</div><div class="k-val red" id="sc-unhandled">-</div><div class="k-sub" id="sc-today">今日告警 - 条</div></div>
+    <div class="sc-kpi">
+      <span class="k-ico"><i data-ico="server"></i></span>
+      <div class="k-main"><div class="k-label">设备</div><div class="k-val blue" id="sc-total">-</div><div class="k-sub">模拟数据</div></div>
+    </div>
+    <div class="sc-kpi">
+      <span class="k-ico green"><i data-ico="check-circle"></i></span>
+      <div class="k-main"><div class="k-label">正常</div><div class="k-val green" id="sc-normal">-</div></div>
+    </div>
+    <div class="sc-kpi">
+      <span class="k-ico yellow"><i data-ico="alert-triangle"></i></span>
+      <div class="k-main"><div class="k-label">预警</div><div class="k-val yellow" id="sc-warning">-</div></div>
+    </div>
+    <div class="sc-kpi">
+      <span class="k-ico red"><i data-ico="alert-circle"></i></span>
+      <div class="k-main"><div class="k-label">故障</div><div class="k-val red" id="sc-fault">-</div></div>
+    </div>
+    <div class="sc-kpi">
+      <span class="k-ico red"><i data-ico="bell"></i></span>
+      <div class="k-main"><div class="k-label">未处理</div><div class="k-val red" id="sc-unhandled">-</div><div class="k-sub" id="sc-today">告警 - / 采集 -</div></div>
+    </div>
   </section>
 
   <section class="screen-grid">
     <div class="screen-panel">
-      <div class="sp-title">设备状态分布</div>
+      <div class="sp-title"><i data-ico="pie-chart"></i>状态分布</div>
       <div id="sc-status" class="screen-chart"></div>
     </div>
     <div class="screen-panel">
-      <div class="sp-title">设备类型构成</div>
+      <div class="sp-title"><i data-ico="bar-chart"></i>类型构成</div>
       <div id="sc-type" class="screen-chart"></div>
     </div>
     <div class="screen-panel">
-      <div class="sp-title">近 24 小时平均温度 / 转速趋势</div>
+      <div class="sp-title"><i data-ico="trending-up"></i>24h 趋势</div>
       <div id="sc-trend" class="screen-chart"></div>
     </div>
   </section>
 
   <section class="screen-bottom">
     <div class="screen-panel">
-      <div class="sp-title">实时告警动态</div>
+      <div class="sp-title"><i data-ico="bell"></i>实时告警</div>
       <div id="sc-alerts" class="screen-alerts"></div>
     </div>
     <div class="screen-panel">
-      <div class="sp-title">设备温度排行 TOP 6</div>
+      <div class="sp-title"><i data-ico="flame"></i>温度排行</div>
       <div id="sc-rank" class="screen-rank"></div>
     </div>
   </section>
 </div>
 
+<script src="/static/js/icons.js"></script>
 <script src="/static/js/common.js"></script>
 <script>
   // 大屏同样需要登录（未登录时 Auth.guard() 会跳转登录页）

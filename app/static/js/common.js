@@ -75,22 +75,23 @@ function esc(s) {
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 const STATUS_TAG = {
-  normal: '<span class="tag tag-normal">正常</span>',
-  warning: '<span class="tag tag-warning">预警</span>',
-  fault: '<span class="tag tag-fault">故障</span>',
-  stopped: '<span class="tag tag-stopped">停机</span>'
+  normal: '<span class="tag tag-normal"><i data-ico="check-circle"></i>正常</span>',
+  warning: '<span class="tag tag-warning"><i data-ico="alert-triangle"></i>预警</span>',
+  fault: '<span class="tag tag-fault"><i data-ico="alert-circle"></i>故障</span>',
+  stopped: '<span class="tag tag-stopped"><i data-ico="stop"></i>停机</span>'
 };
 function statusTag(s) { return STATUS_TAG[s] || esc(s); }
 
-/** 通用分页渲染 */
+/** 通用分页渲染（图标按钮，减少文字） */
 function renderPagination(container, page, total, size, onJump) {
   const pages = Math.max(Math.ceil(total / size), 1);
-  let html = `<span class="muted">共 ${total} 条 / ${pages} 页</span>`;
-  html += `<button class="btn btn-default btn-sm" ${page <= 1 ? 'disabled' : ''} data-p="${page - 1}">上一页</button>`;
-  html += `<span>第 ${page} 页</span>`;
-  html += `<button class="btn btn-default btn-sm" ${page >= pages ? 'disabled' : ''} data-p="${page + 1}">下一页</button>`;
-  container.innerHTML = html;
+  container.innerHTML =
+    `<span class="muted">共 ${total} 条</span>` +
+    `<button class="icon-btn pg-btn" ${page <= 1 ? 'disabled' : ''} data-p="${page - 1}" title="上一页" aria-label="上一页"><i data-ico="chevron-left"></i></button>` +
+    `<span class="pg-num">${page} / ${pages}</span>` +
+    `<button class="icon-btn pg-btn" ${page >= pages ? 'disabled' : ''} data-p="${page + 1}" title="下一页" aria-label="下一页"><i data-ico="chevron-right"></i></button>`;
   container.querySelectorAll('button[data-p]').forEach(b => b.onclick = () => onJump(parseInt(b.dataset.p)));
+  if (window.applyIcons) applyIcons(container);
 }
 
 /** 查询参数拼接 */

@@ -1,31 +1,35 @@
 {% extends "base.html" %}
-{% block title %}异常告警管理{% endblock %}
-{% block page_title %}设备异常告警记录管理{% endblock %}
+{% block title %}异常告警{% endblock %}
+{% block page_icon %}alert-triangle{% endblock %}
+{% block page_title %}异常告警{% endblock %}
 {% block content %}
 <div class="panel">
   <div class="toolbar">
-    <select class="form-control" id="f-device" style="width:220px;"><option value="">全部设备</option></select>
-    <select class="form-control" id="f-level" style="width:120px;">
+    <select class="form-control" id="f-device" style="width:210px;" title="设备"><option value="">全部设备</option></select>
+    <select class="form-control" id="f-level" style="width:110px;" title="告警级别">
       <option value="">全部级别</option>
       <option value="warning">预警</option>
       <option value="fault">故障</option>
     </select>
-    <select class="form-control" id="f-handled" style="width:130px;">
+    <select class="form-control" id="f-handled" style="width:120px;" title="处理状态">
       <option value="">处理状态</option>
       <option value="0">未处理</option>
       <option value="1">已处理</option>
     </select>
-    <input class="form-control" id="f-keyword" placeholder="告警类型/内容关键字" style="width:200px;">
-    <button class="btn btn-primary" id="btn-search">查询</button>
-    <button class="btn btn-default" id="btn-reset">重置</button>
+    <div class="search-box">
+      <i data-ico="search"></i>
+      <input class="form-control" id="f-keyword" placeholder="类型 / 内容">
+    </div>
+    <button class="icon-btn btn-primary" id="btn-search" title="查询" aria-label="查询"><i data-ico="search"></i></button>
+    <button class="icon-btn" id="btn-reset" title="重置" aria-label="重置"><i data-ico="rotate-ccw"></i></button>
     <span class="spacer"></span>
-    <button class="btn btn-primary" id="btn-add" data-roles="admin,operator">＋ 人工登记告警</button>
+    <button class="btn btn-primary btn-compact" id="btn-add" data-roles="admin,operator" title="登记告警"><i data-ico="plus"></i>登记</button>
   </div>
-  <div class="table-wrap" style="box-shadow:none;">
+  <div class="table-wrap">
     <table class="data-table">
       <thead>
-      <tr><th>发生时间</th><th>设备编号</th><th>设备名称</th><th>告警类型</th><th>级别</th>
-        <th>告警内容</th><th>处理状态</th><th>处理人/时间</th><th>操作</th></tr>
+      <tr><th>时间</th><th>编号</th><th>名称</th><th>类型</th><th>级别</th>
+        <th>内容</th><th>状态</th><th>处理</th><th class="th-ops"></th></tr>
       </thead>
       <tbody id="tbody"><tr><td colspan="9" class="empty">加载中…</td></tr></tbody>
     </table>
@@ -36,8 +40,10 @@
 <!-- 登记告警弹窗 -->
 <div class="modal-mask" id="alert-modal">
   <div class="modal">
-    <div class="modal-header"><span>人工登记异常告警</span>
-      <span class="modal-close" onclick="hideModal('alert-modal')">×</span></div>
+    <div class="modal-header">
+      <span class="modal-title"><i data-ico="bell"></i>登记告警</span>
+      <button class="icon-btn modal-close" onclick="hideModal('alert-modal')" title="关闭" aria-label="关闭"><i data-ico="x"></i></button>
+    </div>
     <div class="modal-body">
       <div class="form-group"><label>所属设备 *</label><select class="form-control" id="a-device"></select></div>
       <div class="form-row">
@@ -51,8 +57,8 @@
         <div class="form-group">
           <label>告警级别 *</label>
           <select class="form-control" id="a-level">
-            <option value="warning">预警（设备变黄）</option>
-            <option value="fault">故障（设备变红）</option>
+            <option value="warning">预警</option>
+            <option value="fault">故障</option>
           </select>
         </div>
       </div>
@@ -68,19 +74,20 @@
 <!-- 处理告警弹窗 -->
 <div class="modal-mask" id="handle-modal">
   <div class="modal">
-    <div class="modal-header"><span>处理异常告警</span>
-      <span class="modal-close" onclick="hideModal('handle-modal')">×</span></div>
+    <div class="modal-header">
+      <span class="modal-title"><i data-ico="check-circle"></i>处理告警</span>
+      <button class="icon-btn modal-close" onclick="hideModal('handle-modal')" title="关闭" aria-label="关闭"><i data-ico="x"></i></button>
+    </div>
     <div class="modal-body">
-      <div id="handle-info" style="background:#f8fafc;border-radius:8px;padding:12px;margin-bottom:14px;font-size:13px;line-height:2;"></div>
+      <div id="handle-info" class="handle-info"></div>
       <input type="hidden" id="h-id">
       <div class="form-group"><label>处理说明 *</label>
         <textarea class="form-control" id="h-remark" rows="4"
-          placeholder="请填写现场检查情况、处置措施与结果，例如：现场检查发现张紧轮轴承缺油，加注润滑脂后温度恢复正常"></textarea></div>
-      <div class="muted" style="font-size:12px;">提交后若该设备无其他未处理告警，三维场景中设备将自动恢复为正常（绿色）。</div>
+          placeholder="现场检查情况、处置措施与结果"></textarea></div>
     </div>
     <div class="modal-footer">
       <button class="btn btn-default" onclick="hideModal('handle-modal')">取消</button>
-      <button class="btn btn-primary" id="btn-handle">提交处理结果</button>
+      <button class="btn btn-primary" id="btn-handle">提交</button>
     </div>
   </div>
 </div>

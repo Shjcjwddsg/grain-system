@@ -29,13 +29,17 @@ async function loadSummary() {
   const typeValues = Object.keys(s.type_name).map(k => s.type_count[k] || 0);
   chartType.setOption({
     tooltip: { trigger: 'axis' },
-    grid: { left: 50, right: 20, top: 20, bottom: 30 },
-    xAxis: { type: 'category', data: typeNames },
-    yAxis: { type: 'value', minInterval: 1, name: '台' },
+    grid: { left: 42, right: 16, top: 24, bottom: 42 },
+    xAxis: { type: 'category', data: typeNames, axisTick: { show: false },
+      axisLabel: { fontSize: 11, color: '#8b7a63' },
+      axisLine: { lineStyle: { color: 'rgba(168,104,31,.18)' } } },
+    yAxis: { type: 'value', minInterval: 1,
+      axisLabel: { fontSize: 11, color: '#8b7a63' },
+      splitLine: { lineStyle: { color: 'rgba(168,104,31,.10)' } } },
     series: [{
       type: 'bar', data: typeValues, barWidth: '46%',
       itemStyle: { color: '#a8681f', borderRadius: [6, 6, 0, 0] },
-      label: { show: true, position: 'top' }
+      label: { show: true, position: 'top', color: '#6b4a24' }
     }]
   }, true);
 
@@ -47,27 +51,28 @@ async function loadSummary() {
       <td>${esc(a.device_code)}</td>
       <td>${esc(a.device_name)}</td>
       <td>${esc(a.alert_type)}</td>
-      <td>${a.alert_level === 'fault' ? '<span class="tag tag-fault">故障</span>' : '<span class="tag tag-warning">预警</span>'}</td>
+      <td>${a.alert_level === 'fault' ? '<span class="tag tag-fault"><i data-ico="alert-circle"></i>故障</span>' : '<span class="tag tag-warning"><i data-ico="alert-triangle"></i>预警</span>'}</td>
       <td style="max-width:340px;">${esc(a.content)}</td>
-      <td>${a.handled ? '<span class="tag tag-handled">已处理</span>' : '<span class="tag tag-unhandled">未处理</span>'}</td>
-    </tr>`).join('') : '<tr><td colspan="7" class="empty">暂无告警，设备运行正常</td></tr>';
+      <td>${a.handled ? '<span class="tag tag-handled"><i data-ico="check"></i>已处理</span>' : '<span class="tag tag-unhandled"><i data-ico="alert-circle"></i>未处理</span>'}</td>
+    </tr>`).join('') : '<tr><td colspan="7" class="empty">暂无告警</td></tr>';
+  if (window.applyIcons) applyIcons(tbody);
 }
 
 async function loadTrend() {
   const t = await apiGet('/api/dashboard/trend');
   chartTrend.setOption({
     tooltip: { trigger: 'axis' },
-    legend: { data: ['平均转速(m/min)', '平均温度(℃)'], top: 0 },
-    grid: { left: 55, right: 55, top: 40, bottom: 30 },
-    xAxis: { type: 'category', data: t.labels, boundaryGap: false },
+    legend: { data: ['转速', '温度'], top: 0 },
+    grid: { left: 44, right: 44, top: 40, bottom: 24 },
+    xAxis: { type: 'category', data: t.labels, boundaryGap: false, axisTick: { show: false } },
     yAxis: [
-      { type: 'value', name: '转速', position: 'left' },
-      { type: 'value', name: '温度℃', position: 'right' }
+      { type: 'value', position: 'left', splitLine: { lineStyle: { color: 'rgba(168,104,31,.08)' } } },
+      { type: 'value', position: 'right', splitLine: { show: false } }
     ],
     series: [
-      { name: '平均转速(m/min)', type: 'line', smooth: true, data: t.speed,
+      { name: '转速', type: 'line', smooth: true, data: t.speed,
         itemStyle: { color: '#8a5520' }, areaStyle: { opacity: .10 } },
-      { name: '平均温度(℃)', type: 'line', smooth: true, yAxisIndex: 1, data: t.temperature,
+      { name: '温度', type: 'line', smooth: true, yAxisIndex: 1, data: t.temperature,
         itemStyle: { color: '#ef4444' } }
     ]
   }, true);
