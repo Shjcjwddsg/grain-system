@@ -9,6 +9,9 @@ env/
 
 # 本地数据库与运行日志（运行 init_db.py 可重新生成）
 grain_store.db
+*.db-journal
+*.db-wal
+*.db-shm
 *.sqlite
 *.sqlite3
 logs/
