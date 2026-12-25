@@ -24,7 +24,21 @@
       </div>
       <button type="submit" class="btn btn-primary btn-block"><i data-ico="log-in"></i>登录</button>
     </form>
-    <div class="login-tip" title="运维员 operator1 / oper123 ｜ 浏览员 viewer1 / view123"><i data-ico="key"></i>admin / admin123</div>
+    <div class="login-accounts" aria-label="演示账号">
+      <div class="login-accounts-title"><i data-ico="key"></i>演示账号<span>点击自动填充</span></div>
+      <button type="button" class="login-account" data-user="admin" data-pass="admin123" title="管理员 admin / admin123">
+        <span class="login-account-role"><i data-ico="user"></i>管理员</span>
+        <code>admin</code><em>/</em><code>admin123</code>
+      </button>
+      <button type="button" class="login-account" data-user="operator1" data-pass="oper123" title="运维员 operator1 / oper123">
+        <span class="login-account-role"><i data-ico="sliders"></i>运维员</span>
+        <code>operator1</code><em>/</em><code>oper123</code>
+      </button>
+      <button type="button" class="login-account" data-user="viewer1" data-pass="view123" title="浏览员 viewer1 / view123">
+        <span class="login-account-role"><i data-ico="eye"></i>浏览员</span>
+        <code>viewer1</code><em>/</em><code>view123</code>
+      </button>
+    </div>
   </div>
 </div>
 <script src="/static/js/icons.js"></script>
@@ -45,6 +59,16 @@
       toast(err.message, 'error');
     }
   };
+
+  // 点击演示账号行：自动填入账号密码
+  document.querySelectorAll('.login-account').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.getElementById('username').value = btn.dataset.user;
+      document.getElementById('password').value = btn.dataset.pass;
+      document.querySelectorAll('.login-account').forEach(b => b.classList.toggle('active', b === btn));
+      document.getElementById('password').focus();
+    });
+  });
 </script>
 </body>
 </html>

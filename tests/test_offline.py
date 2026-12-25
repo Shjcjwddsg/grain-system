@@ -421,9 +421,9 @@ def test_glb_models_have_animation_nodes():
     import struct
     models_dir = os.path.join(BASE_DIR, 'app', 'static', 'models')
     expect = {
-        'belt_conveyor.glb': [b'idler_0', b'grain_0', b'head_pulley'],
-        'bucket_elevator.glb': [b'bucket_0', b'head_pulley'],
-        'unloader.glb': [b'wheel', b'plow_l'],
+        'belt_conveyor.glb': [b'idler_0', b'grain_0', b'grain_11', b'head_pulley', b'belt_top'],
+        'bucket_elevator.glb': [b'bucket_0', b'bucket_7', b'head_pulley', b'tail_pulley'],
+        'unloader.glb': [b'wheel_0', b'plow_l', b'chute_l', b'static_'],
     }
     for fn, names in expect.items():
         blob = open(os.path.join(models_dir, fn), 'rb').read()
@@ -472,7 +472,7 @@ def test_animation_script_features():
               encoding='utf-8').read()
     for token in ('animEnabled', 'animToggle', "localStorage.setItem('grain_anim'",
                   'anim.flow', 'anim.chutes', 'anim.buckets', 'anim.wheels',
-                  '/^(shell_front|window)/', 'o.position.y += 0.34'):
+                  '/^(shell_front|window)/', 'anim.beltSpan', 'anim.bucketMinY'):
         assert token in js, '缺少动画实现 %s' % token
 
 
@@ -613,3 +613,24 @@ def test_ui_icons_extended():
     js = open(os.path.join(BASE_DIR, 'app', 'static', 'js', 'icons.js'), encoding='utf-8').read()
     for name in ('key', 'sunrise', 'sunset', 'radio', 'router', 'database'):
         assert "'%s':" % name in js, '图标库缺少 %s' % name
+
+
+# ---------------- 登录页：仓库夜景背景 + 三组演示账号 ----------------
+def test_login_page_background_and_demo_accounts(client):
+    """登录页使用仓库夜景背景（无水印），三组演示账号直接显示并支持点击填充"""
+    html = client.get('/login').data.decode('utf-8')
+    for token in ('login-wrap', 'login-box', 'login-title', 'login-accounts', 'login-account',
+                  'data-user="admin"', 'data-pass="admin123"',
+                  'data-user="operator1"', 'data-pass="oper123"',
+                  'data-user="viewer1"', 'data-pass="view123"',
+                  '管理员', '运维员', '浏览员'):
+        assert token in html, '登录页缺少 %s' % token
+    for token in ('login-stage', 'account-row', 'login_bg_blur.jpg'):
+        assert token not in html, '登录页仍残留旧版横幅元素 %s' % token
+    css = open(os.path.join(BASE_DIR, 'app', 'static', 'css', 'style.css'),
+               encoding='utf-8').read()
+    for token in ('login_bg.jpg', '#fffaf4', '.login-account'):
+        assert token in css, '登录页样式缺少 %s' % token
+    for token in ('login_bg_blur.jpg', 'login-stage', 'account-row'):
+        assert token not in css, '登录页样式仍残留旧版横幅样式 %s' % token
+    assert os.path.exists(os.path.join(BASE_DIR, 'app', 'static', 'img', 'login_bg.jpg')), '缺少登录背景图'

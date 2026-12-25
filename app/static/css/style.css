@@ -986,3 +986,53 @@ select.form-control { background-color: #fbf4e6; }
 
 
 
+
+/* 外立面完整方案下：屋顶未开启透视时隐藏仓内设备/区域标签，避免浮在建筑外墙上 */
+body.has-solid-facade:not(.roof-open) .label-tag { display: none !important; }
+
+/* 橙黄色登录页：三组演示账号提示 */
+.login-accounts {
+  margin-top: 14px; padding: 10px 12px 8px;
+  border-radius: 12px; background: #fbf3e4; border: 1px solid #eedfc4;
+  text-align: left; color: #8a7050; font-size: 11.5px; line-height: 1.4;
+}
+.login-accounts-title {
+  display: flex; align-items: center; gap: 5px;
+  margin-bottom: 4px; color: #6b4423; font-size: 11.5px; font-weight: 700; letter-spacing: .3px;
+}
+.login-accounts-title span { margin-left: auto; color: #b5a084; font-size: 10.5px; font-weight: 400; }
+.login-accounts-title .ico { width: 12px; height: 12px; color: #a8681f; }
+.login-account {
+  display: flex; align-items: center; gap: 4px; width: 100%; padding: 4px 5px;
+  border: 0; border-radius: 6px; background: transparent; color: #7d6447;
+  font: inherit; font-size: 11px; text-align: left; cursor: pointer;
+}
+.login-account:hover, .login-account.active { background: #f2e3c8; }
+.login-account-role {
+  display: inline-flex; align-items: center; gap: 4px; min-width: 52px;
+  color: #6b4423; font-size: 11px; font-weight: 600;
+}
+.login-account-role .ico { width: 12px; height: 12px; color: #a8681f; }
+.login-account code {
+  padding: 0 4px; border-radius: 4px; background: #f3e3c0; color: #6b4423;
+  font-family: Consolas, "Courier New", monospace; font-size: 10.5px;
+}
+.login-account em { color: #c4b295; font-size: 10.5px; font-style: normal; }
+
+/* 登录页：仓库夜景背景（已去除右下角水印） */
+.login-wrap {
+  background: #120b05 url('/static/img/login_bg.jpg') center center / cover no-repeat;
+  min-height: 100vh;
+  padding: 24px 0;
+  overflow: hidden;
+}
+.login-wrap::before, .login-wrap::after { display: none; }
+.login-wrap > .login-box {
+  position: relative; z-index: 2;
+  /* 放大到足以完整覆盖背景图中已烘焙的登录卡片，同时随视口高度/宽度自适应 */
+  width: max(410px, 37vh, 18.5vw);
+  max-width: calc(100vw - 32px);
+  min-height: max(518px, 48vh, 24vw);
+  display: flex; flex-direction: column; justify-content: center;
+}
+

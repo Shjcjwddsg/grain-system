@@ -17,11 +17,17 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 // 未登录直接跳登录页（Auth 由 common.js 挂在 window 上）
 if (!window.Auth || !Auth.isLogin) location.href = '/login';
 
+// 仓库外立面方案：?facade=A|B|C 预览，默认 BASE（现状）
+const FACADE_STYLE = (() => {
+  const v = (new URLSearchParams(location.search).get('facade') || '').toUpperCase();
+  return ['A', 'B', 'C', 'T', 'BASE'].includes(v) ? v : 'T';
+})();
+
 const STATUS_COLOR = { normal: 0x22c55e, warning: 0xeab308, fault: 0xef4444, stopped: 0x94a3b8 };
 const STATUS_HEX = { normal: '#22c55e', warning: '#eab308', fault: '#ef4444', stopped: '#94a3b8' };
 const STATUS_NAME = { normal: '正常', warning: '预警', fault: '故障', stopped: '停机' };
 const DEV_ICON = { belt_conveyor: 'move', bucket_elevator: 'arrow-up', unloader: 'truck' };
-const RING_RADIUS = { belt_conveyor: 3.4, bucket_elevator: 1.5, unloader: 1.9 };
+const RING_RADIUS = { belt_conveyor: 3.4, bucket_elevator: 1.7, unloader: 1.9 };
 
 /* ---------------- 渲染器 / 场景 / 相机 ---------------- */
 const canvas = document.getElementById('three-canvas');
@@ -42,14 +48,16 @@ const camera = new THREE.PerspectiveCamera(50, wrap.clientWidth / wrap.clientHei
 const VIEWS = [
   { name: '全景', pos: new THREE.Vector3(27, 21, 25), target: new THREE.Vector3(0, 2, 0) },
   { name: '俯视', pos: new THREE.Vector3(0.01, 48, 0.01), target: new THREE.Vector3(0, 0, 0) },
-  { name: '皮带线', pos: new THREE.Vector3(-2, 12, 18), target: new THREE.Vector3(-2, 1.5, -6) },
-  { name: '提升机', pos: new THREE.Vector3(27, 13, 12), target: new THREE.Vector3(15, 3, 1) }
+  { name: '皮带线', pos: new THREE.Vector3(0, 11, 22), target: new THREE.Vector3(-6, 1.3, 8.0) },
+  { name: '提升机', pos: new THREE.Vector3(23, 12, 17), target: new THREE.Vector3(4, 3, 4.5) },
+  { name: '外观', pos: new THREE.Vector3(28, 14, 34), target: new THREE.Vector3(0, 5.3, 0) }
 ];
-const HOME_POS = VIEWS[0].pos.clone();
+const START_VIEW = FACADE_STYLE === 'BASE' ? 0 : 4;
+const HOME_POS = VIEWS[START_VIEW].pos.clone();
 camera.position.copy(HOME_POS);
 
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(0, 2, 0);
+controls.target.copy(VIEWS[START_VIEW].target);
 controls.enableDamping = true;
 controls.dampingFactor = 0.08;
 controls.minDistance = 5;
@@ -318,6 +326,8 @@ const mats = {
   grain: new THREE.MeshStandardMaterial({ color: 0xd9a441, roughness: 1 }),
   cabinet: new THREE.MeshStandardMaterial({ color: 0x8a5520, roughness: 0.6 })
 };
+// 透视厂房时需要变透明的所有围护材质（旧方案 + 各外立面方案）
+const shellMats = [mats.roof, mats.wall, mats.steel];
 
 function addBox(size, pos, material, cast = true, receive = true) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(size[0], size[1], size[2]), material);
@@ -325,6 +335,227 @@ function addBox(size, pos, material, cast = true, receive = true) {
   m.castShadow = cast; m.receiveShadow = receive;
   scene.add(m);
   return m;
+}
+
+function addBoxRot(size, pos, material, rot, cast = true, receive = true) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(size[0], size[1], size[2]), material);
+  m.position.set(pos[0], pos[1], pos[2]);
+  m.rotation.set(rot[0], rot[1], rot[2]);
+  m.castShadow = cast; m.receiveShadow = receive;
+  scene.add(m);
+  return m;
+}
+
+function addGableTriangle(x, half, rise, yBase, material) {
+  const shape = new THREE.Shape();
+  shape.moveTo(-half, 0); shape.lineTo(half, 0); shape.lineTo(0, rise); shape.lineTo(-half, 0);
+  const geo = new THREE.ShapeGeometry(shape);
+  const m = new THREE.Mesh(geo, material);
+  m.rotation.y = Math.PI / 2;
+  m.position.set(x, yBase, 0);
+  m.castShadow = true; m.receiveShadow = true;
+  scene.add(m);
+  return m;
+}
+
+function makeFacadeMat(color, roughness = 0.8, metalness = 0.12, extra = {}) {
+  const m = new THREE.MeshStandardMaterial({ color, roughness, metalness, side: THREE.DoubleSide, ...extra });
+  shellMats.push(m);
+  return m;
+}
+
+function makeSignMaterial(main, sub, bg, fg) {
+  const cv = document.createElement('canvas');
+  cv.width = 1024; cv.height = 256;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, 1024, 256);
+  ctx.strokeStyle = fg; ctx.globalAlpha = 0.55; ctx.lineWidth = 6; ctx.strokeRect(16, 16, 992, 224); ctx.globalAlpha = 1;
+  ctx.fillStyle = fg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = 'bold 118px "Microsoft YaHei", sans-serif';
+  ctx.fillText(main, 512, 104);
+  ctx.font = 'bold 40px "Microsoft YaHei", sans-serif';
+  ctx.fillText(sub, 512, 206);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const mat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide });
+  shellMats.push(mat);
+  return mat;
+}
+
+/* ---------------- 新外立面 / 屋顶方案 ---------------- */
+function buildFacadeShell(style) {
+  const P = {
+    A: {
+      wall: '#e8edf2', plinth: '#1e5fa8', accent: '#1e5fa8', pilaster: '#1e5fa8',
+      roof: '#9aa9b9', roofEdge: '#1b4f88', trim: '#ffffff', door: '#1f5fa3', doorDark: '#16406f',
+      glass: '#143a61', vent: '#dce5ee', signBg: '#1b4f88', signFg: '#ffffff', roofKind: 'gable', rise: 2.6
+    },
+    B: {
+      wall: '#f2e4c9', plinth: '#7a4a22', accent: '#8a5520', pilaster: '#8a5520',
+      roof: '#946c4c', roofEdge: '#3a2414', trim: '#fff6e8', door: '#6b4423', doorDark: '#4a2e17',
+      glass: '#3b2b1e', vent: '#e8d8b8', signBg: '#6b4423', signFg: '#f6e3b8', roofKind: 'gable', rise: 3.4
+    },
+    C: {
+      wall: '#6b7480', plinth: '#454c55', accent: '#1f6ab8', pilaster: '#dbe2e9',
+      roof: '#565e68', roofEdge: '#1f6ab8', trim: '#dbe2e9', door: '#1f5fa0', doorDark: '#163a63',
+      glass: '#112e49', vent: '#dbe2e9', signBg: '#1f6ab8', signFg: '#ffffff', roofKind: 'flat', rise: 0
+    },
+    T: {
+      wall: '#b9d7f2', plinth: '#1e5fa8', accent: '#1e5fa8', pilaster: '#1e5fa8',
+      roof: '#a9c8e6', roofEdge: '#1b4f88', trim: '#eef5fb', door: '#a8cceb', doorDark: '#163a63',
+      glass: '#1b4f7c', vent: '#dce5ee', signBg: '#1b4f88', signFg: '#ffffff', roofKind: 'gable', rise: 2.6
+    }
+  }[style];
+  const glassShell = style === 'T';
+  const glassOpts = (opacity) => glassShell
+    ? { transparent: true, opacity, depthWrite: false } : {};
+  const wallMat = makeFacadeMat(P.wall, glassShell ? 0.16 : 0.86, glassShell ? 0.1 : 0.06,
+    glassOpts(0.16));
+  const plinthMat = makeFacadeMat(P.plinth, 0.55, 0.25);
+  const accentMat = makeFacadeMat(P.accent, 0.45, 0.3);
+  const pilasterMat = makeFacadeMat(P.pilaster, 0.5, 0.25);
+  const roofMat = makeFacadeMat(P.roof, glassShell ? 0.18 : 0.74, glassShell ? 0.08 : 0.14,
+    glassOpts(0.13));
+  const roofEdgeMat = makeFacadeMat(P.roofEdge, 0.45, 0.35);
+  const trimMat = makeFacadeMat(P.trim, 0.5, 0.22);
+  const doorMat = makeFacadeMat(P.door, glassShell ? 0.18 : 0.45, glassShell ? 0.1 : 0.35,
+    glassOpts(0.2));
+  const doorDarkMat = makeFacadeMat(P.doorDark, 0.55, 0.3);
+  const glassMat = makeFacadeMat(P.glass, 0.16, 0.55, glassOpts(0.2));
+  const ventMat = makeFacadeMat(P.vent, 0.6, 0.15);
+  const solarMat = makeFacadeMat('#0e2342', 0.3, 0.45);
+  const frameMat = makeFacadeMat('#3b4148', 0.5, 0.5);
+  const signMat = makeSignMaterial('倍特储粮', style === 'C' ? '智慧粮仓 · 绿色低碳' : '科技储粮 · 智守粮安', P.signBg, P.signFg);
+
+  const H = 9.2;
+  const DOOR_W = 6, DOOR_H = 4.6;
+  const doorHalf = DOOR_W / 2;
+
+  // 主体墙体（前墙留 6m 大门洞）
+  addBox([20 - doorHalf, H, 0.3], [-(20 + doorHalf) / 2, H / 2, 14], wallMat);
+  addBox([20 - doorHalf, H, 0.3], [(20 + doorHalf) / 2, H / 2, 14], wallMat);
+  addBox([DOOR_W, H - DOOR_H, 0.3], [0, DOOR_H + (H - DOOR_H) / 2, 14], wallMat);
+  addBox([40, H, 0.3], [0, H / 2, -14], wallMat);
+  addBox([0.3, H, 28], [-20, H / 2, 0], wallMat);
+  addBox([0.3, H, 28], [20, H / 2, 0], wallMat);
+
+  // 门洞/大门（可开启的工业大门）
+  addBox([2.92, DOOR_H, 0.12], [-1.52, DOOR_H / 2, 14.13], doorMat);
+  addBox([2.92, DOOR_H, 0.12], [1.52, DOOR_H / 2, 14.13], doorMat);
+  addBox([0.12, DOOR_H, 0.14], [0, DOOR_H / 2, 14.16], doorDarkMat);
+  for (const x of [-2.35, -1.2, 1.2, 2.35]) {
+    addBox([0.055, DOOR_H - 0.25, 0.07], [x, DOOR_H / 2 - 0.05, 14.2], doorDarkMat, false, false);
+  }
+  addBox([DOOR_W + 0.35, 0.26, 0.16], [0, DOOR_H - 0.18, 14.2], doorDarkMat, false, false);
+  // 门框
+  for (const x of [-3.16, 3.16]) addBox([0.34, DOOR_H + 0.4, 0.28], [x, (DOOR_H + 0.4) / 2, 14.18], accentMat);
+  addBox([6.7, 0.34, 0.3], [0, DOOR_H + 0.22, 14.18], accentMat);
+  // 雨棚
+  addBox([8.4, 0.22, 3.1], [0, 5.15, 15.75], roofEdgeMat);
+  addBox([8.4, 0.38, 0.16], [0, 5.03, 17.26], accentMat);
+  addBox([0.18, 0.6, 3.0], [-4.1, 4.85, 15.75], accentMat);
+  addBox([0.18, 0.6, 3.0], [4.1, 4.85, 15.75], accentMat);
+
+  // 标志牌（门上）
+  addBox([10.0, 1.78, 0.12], [0, 7.35, 14.16], accentMat, false, false);
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(9.6, 1.56), signMat);
+  sign.position.set(0, 7.35, 14.24);
+  scene.add(sign);
+
+  // 墙裙 / 腰线 / 竖向壁柱
+  for (const s of [-1, 1]) {
+    addBox([20 - doorHalf, 1.2, 0.18], [s * (20 + doorHalf) / 2, 0.6, 14.16], plinthMat);
+    addBox([20 - doorHalf, 0.34, 0.16], [s * (20 + doorHalf) / 2, 8.1, 14.16], accentMat);
+    addBox([0.18, 1.2, 28], [s * 20.16, 0.6, 0], plinthMat);
+    addBox([0.16, 0.34, 28], [s * 20.16, 8.1, 0], accentMat);
+  }
+  addBox([40, 1.2, 0.18], [0, 0.6, -14.16], plinthMat);
+  addBox([40, 0.34, 0.16], [0, 8.1, -14.16], accentMat);
+  for (const x of [-19.75, -8.4, 8.4, 19.75]) addBox([0.32, H, 0.16], [x, H / 2, 14.16], pilasterMat);
+  for (const x of [-19.75, 0, 19.75]) addBox([0.32, H, 0.16], [x, H / 2, -14.16], pilasterMat);
+  for (const sx of [-1, 1]) for (const z of [-13.75, 0, 13.75]) addBox([0.16, H, 0.32], [sx * 20.16, H / 2, z], pilasterMat);
+
+  // 侧墙 / 后墙 / 前墙两侧长窗
+  const addWindowFront = (x, w, y = 6.42, h = 1.35) => {
+    addBox([w + 0.5, h + 0.5, 0.16], [x, y, 14.17], trimMat);
+    addBox([w, h, 0.08], [x, y, 14.25], glassMat);
+    for (let i = 1; i <= 3; i++) addBox([0.07, h, 0.1], [x - w / 2 + i * w / 4, y, 14.27], trimMat, false, false);
+  };
+  const addWindowBack = (x, w, y = 6.42, h = 1.35) => {
+    addBox([w + 0.5, h + 0.5, 0.16], [x, y, -14.17], trimMat);
+    addBox([w, h, 0.08], [x, y, -14.25], glassMat);
+    for (let i = 1; i <= 3; i++) addBox([0.07, h, 0.1], [x - w / 2 + i * w / 4, y, -14.27], trimMat, false, false);
+  };
+  const addWindowSide = (sx, z, w, y = 6.42, h = 1.35) => {
+    addBox([0.16, h + 0.5, w + 0.5], [sx * 20.17, y, z], trimMat);
+    addBox([0.08, h, w], [sx * 20.25, y, z], glassMat);
+    for (let i = 1; i <= 3; i++) addBox([0.1, h, 0.07], [sx * 20.27, y, z - w / 2 + i * w / 4], trimMat, false, false);
+  };
+  addWindowFront(-12.4, 5.8); addWindowFront(12.4, 5.8);
+  addWindowBack(-11.6, 7.2); addWindowBack(11.6, 7.2);
+  for (const sx of [-1, 1]) { addWindowSide(sx, -7.2, 8.4); addWindowSide(sx, 7.2, 8.4); }
+
+  // 屋顶
+  if (P.roofKind === 'gable') {
+    const rise = P.rise || 2.2, over = 0.45, halfD = 14 + over;
+    const slopeLen = Math.hypot(halfD, rise), ang = Math.atan2(rise, halfD);
+    addBoxRot([41.0, 0.26, slopeLen], [0, H + rise / 2, halfD / 2], roofMat, [ang, 0, 0], true, false);
+    addBoxRot([41.0, 0.26, slopeLen], [0, H + rise / 2, -halfD / 2], roofMat, [-ang, 0, 0], true, false);
+    addBox([41.15, 0.28, 0.55], [0, H + rise + 0.12, 0], roofEdgeMat, true, false);
+    // 金属屋面板纵向肋条
+    for (let i = 0; i < 9; i++) {
+      const x = -18.8 + i * 4.7;
+      addBoxRot([0.075, 0.055, slopeLen], [x, H + rise / 2 + 0.17, halfD / 2], roofEdgeMat, [ang, 0, 0], false, false);
+      addBoxRot([0.075, 0.055, slopeLen], [x, H + rise / 2 + 0.17, -halfD / 2], roofEdgeMat, [-ang, 0, 0], false, false);
+    }
+    for (const s of [-1, 1]) addBox([41.2, 0.16, 0.2], [0, H - 0.12, s * (14 + over)], trimMat, false, false);
+    addGableTriangle(-20.02, halfD, rise, H, wallMat);
+    addGableTriangle(20.02, halfD, rise, H, wallMat);
+    // 山墙通风百叶
+    for (const sx of [-1, 1]) {
+      addBox([0.10, 1.05, 2.15], [sx * 20.10, H + rise * 0.42, 0], trimMat, false, false);
+      addBox([0.12, 0.82, 1.85], [sx * 20.16, H + rise * 0.42, 0], doorDarkMat, false, false);
+      for (let k = -1; k <= 1; k++) addBox([0.12, 0.07, 1.85], [sx * 20.18, H + rise * 0.42 + k * 0.19, 0], ventMat, false, false);
+    }
+    // 屋脊通风气楼
+    addBox([18, 0.55, 1.7], [0, H + rise + 0.35, 0], ventMat);
+    addBox([18.6, 0.12, 2.05], [0, H + rise + 0.68, 0], roofEdgeMat, true, false);
+    for (const s of [-1, 1]) addBox([18, 0.22, 0.08], [0, H + rise + 0.35, s * 0.87], doorDarkMat, false, false);
+  } else {
+    // 平屋顶 + 女儿墙 + 光伏板
+    addBox([41, 0.32, 29], [0, H + 0.16, 0], roofMat, true, false);
+    for (const s of [-1, 1]) {
+      addBox([40.8, 0.85, 0.35], [0, H + 0.62, s * 14.25], trimMat);
+      addBox([0.35, 0.85, 28.6], [s * 20.3, H + 0.62, 0], trimMat);
+    }
+    // 屋顶设备 / 通风器
+    addBox([4.2, 0.8, 2.6], [-12, H + 0.7, -5.0], trimMat);
+    addBox([3.0, 0.35, 1.8], [-12, H + 1.27, -5.0], roofEdgeMat);
+    addBox([3.4, 0.75, 2.2], [12, H + 0.68, 5.0], trimMat);
+    addBox([2.4, 0.3, 1.6], [12, H + 1.2, 5.0], roofEdgeMat);
+    // 光伏板（3 排，每排 8 块）
+    for (const z of [-8.2, 0, 8.2]) {
+      for (let i = 0; i < 8; i++) {
+        const x = -14 + i * 4;
+        addBoxRot([3.25, 0.08, 1.85], [x, H + 1.05, z], solarMat, [0.26, 0, 0], true, false);
+        addBoxRot([3.38, 0.04, 0.05], [x, H + 1.11, z - 0.78], roofEdgeMat, [0.26, 0, 0], false, false);
+      }
+    }
+  }
+
+  // 雨水管（四角）
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    addBox([0.16, H, 0.16], [sx * 20.28, H / 2, sz * 13.8], trimMat);
+  }
+
+  // 内部钢柱/屋架（透视厂房时可见）
+  for (let z = -14; z <= 14.01; z += 7) {
+    addBox([0.35, H, 0.35], [-19.6, H / 2, z], frameMat);
+    addBox([0.35, H, 0.35], [19.6, H / 2, z], frameMat);
+    addBox([39.6, 0.3, 0.3], [0, H, z], frameMat);
+  }
+  addBox([40, 0.25, 0.25], [0, H, -14], frameMat);
+  addBox([40, 0.25, 0.25], [0, H, 14], frameMat);
 }
 
 function buildWarehouse() {
@@ -335,26 +566,33 @@ function buildWarehouse() {
   grid.position.y = 0.012;
   scene.add(grid);
 
-  // 墙裙（前墙留门洞）
-  addBox([40, 1.4, 0.25], [0, 0.7, -14], mats.wall, true, true);
-  addBox([17, 1.4, 0.25], [-11.5, 0.7, 14], mats.wall, true, true);
-  addBox([17, 1.4, 0.25], [11.5, 0.7, 14], mats.wall, true, true);
-  addBox([0.25, 1.4, 28], [-20, 0.7, 0], mats.wall, true, true);
-  addBox([0.25, 1.4, 28], [20, 0.7, 0], mats.wall, true, true);
-  // 大门黄色门框
-  addBox([0.2, 1.6, 0.3], [-3, 0.8, 14], mats.yellow, true, true);
-  addBox([0.2, 1.6, 0.3], [3, 0.8, 14], mats.yellow, true, true);
-  addBox([6.2, 0.2, 0.3], [0, 1.5, 14], mats.yellow, true, true);
+  const solidFacade = ['A', 'B', 'C'].includes(FACADE_STYLE);
+  const fullShell = ['A', 'B', 'C', 'T'].includes(FACADE_STYLE);
+  document.body.classList.toggle('has-solid-facade', solidFacade);
+  if (fullShell) {
+    buildFacadeShell(FACADE_STYLE);
+  } else {
+    // 墙裙（前墙留门洞）
+    addBox([40, 1.4, 0.25], [0, 0.7, -14], mats.wall, true, true);
+    addBox([17, 1.4, 0.25], [-11.5, 0.7, 14], mats.wall, true, true);
+    addBox([17, 1.4, 0.25], [11.5, 0.7, 14], mats.wall, true, true);
+    addBox([0.25, 1.4, 28], [-20, 0.7, 0], mats.wall, true, true);
+    addBox([0.25, 1.4, 28], [20, 0.7, 0], mats.wall, true, true);
+    // 大门黄色门框
+    addBox([0.2, 1.6, 0.3], [-3, 0.8, 14], mats.yellow, true, true);
+    addBox([0.2, 1.6, 0.3], [3, 0.8, 14], mats.yellow, true, true);
+    addBox([6.2, 0.2, 0.3], [0, 1.5, 14], mats.yellow, true, true);
 
-  // 钢柱与屋架
-  for (let z = -14; z <= 14.01; z += 7) {
-    addBox([0.35, 9.2, 0.35], [-19.6, 4.6, z], mats.steel);
-    addBox([0.35, 9.2, 0.35], [19.6, 4.6, z], mats.steel);
-    addBox([39.6, 0.3, 0.3], [0, 9.2, z], mats.steel);
+    // 钢柱与屋架
+    for (let z = -14; z <= 14.01; z += 7) {
+      addBox([0.35, 9.2, 0.35], [-19.6, 4.6, z], mats.steel);
+      addBox([0.35, 9.2, 0.35], [19.6, 4.6, z], mats.steel);
+      addBox([39.6, 0.3, 0.3], [0, 9.2, z], mats.steel);
+    }
+    addBox([40, 0.25, 0.25], [0, 9.2, -14], mats.steel);
+    addBox([40, 0.25, 0.25], [0, 9.2, 14], mats.steel);
+    addBox([40.6, 0.25, 28.6], [0, 9.55, 0], mats.roof, true, true);
   }
-  addBox([40, 0.25, 0.25], [0, 9.2, -14], mats.steel);
-  addBox([40, 0.25, 0.25], [0, 9.2, 14], mats.steel);
-  addBox([40.6, 0.25, 28.6], [0, 9.55, 0], mats.roof, true, true);
 
   // 地面安全通道
   addBox([38, 0.02, 0.18], [0, 0.02, 9.5], mats.yellow, false, false);
@@ -389,14 +627,19 @@ updateLighting();
 
 /* 透视厂房：屋顶 / 墙裙 / 钢架材质变透明 */
 let roofTransparent = false;
+function interiorFxVisible() {
+  return !document.body.classList.contains('has-solid-facade') || roofTransparent;
+}
 function setRoofTransparent(on) {
   roofTransparent = on;
-  [mats.roof, mats.wall, mats.steel].forEach(m => {
+  document.body.classList.toggle('roof-open', on);
+  shellMats.forEach(m => {
     m.transparent = on;
     m.opacity = on ? 0.16 : 1;
     m.depthWrite = !on;
     m.needsUpdate = true;
   });
+  if (typeof deviceMap !== 'undefined') deviceMap.forEach(st => applyStatus(st, 0));
 }
 
 /* ---------------- 设备加载与实例化 ---------------- */
@@ -443,33 +686,51 @@ function setupAnimation(group, type) {
   const nodes = [];
   group.traverse(o => { if (o.isMesh) nodes.push(o); });
   if (type === 'belt_conveyor') {
+    // 由模型自身的带面几何决定输送范围：新模型带面 y≈0.97、B650，旧模型也兼容
+    let beltMinX = -2.9, beltMaxX = 2.9, beltTopY = 1.04, beltHalfW = 0.2;
+    const beltTop = nodes.find(o => o.name === 'belt_top');
+    if (beltTop) {
+      const bb = new THREE.Box3().setFromObject(beltTop);
+      beltMinX = bb.min.x + 0.28;
+      beltMaxX = bb.max.x - 0.28;
+      beltTopY = bb.max.y;
+      beltHalfW = Math.max(0.10, (bb.max.z - bb.min.z) * 0.28);
+    }
+    anim.beltMinX = beltMinX;
+    anim.beltSpan = Math.max(0.5, beltMaxX - beltMinX);
     nodes.forEach(o => {
       if (/^(idler_|head_pulley|tail_pulley)/.test(o.name)) anim.rollers.push(makePivot(o));
       if (/^grain_/.test(o.name)) {
-        // 粮粒原始位置在上下皮带之间（y≈0.8），抬到皮带上表面才能看见输送
-        o.position.y += 0.34;
+        // 新模型的粮粒已经贴在带面上表面（不再做旧模型的抬高补偿）
         const b = new THREE.Box3().setFromObject(o);
-        anim.grains.push({ mesh: o, cx: b.getCenter(new THREE.Vector3()).x });
+        anim.grains.push({ mesh: o, cx: b.getCenter(new THREE.Vector3()).x, baseX: o.position.x });
       }
     });
     // 额外增加移动的粮粒，让皮带“一直在运料”的效果更明显
-    const flowGeo = new THREE.SphereGeometry(0.075, 8, 6);
+    const flowGeo = new THREE.SphereGeometry(0.062, 8, 6);
     const flowMat = new THREE.MeshStandardMaterial({ color: 0xd9a441, roughness: 0.9 });
-    for (let i = 0; i < 16; i++) {
+    const flowCount = 18;
+    for (let i = 0; i < flowCount; i++) {
       const m = new THREE.Mesh(flowGeo, flowMat);
-      m.position.set(-2.75 + i * 0.36, 1.10, ((i % 3) - 1) * 0.22);
+      m.position.set(beltMinX + (i + 0.5) * (anim.beltSpan / flowCount), beltTopY + 0.05,
+        ((i % 3) - 1) * beltHalfW);
       m.castShadow = true;
       group.add(m);
       anim.flow.push(m);
     }
   } else if (type === 'bucket_elevator') {
+    let bucketMinY = Infinity, bucketMaxY = -Infinity;
     nodes.forEach(o => {
       if (/^bucket_/.test(o.name)) {
         const b = new THREE.Box3().setFromObject(o);
-        anim.buckets.push({ mesh: o, cy: b.getCenter(new THREE.Vector3()).y });
+        const cy = b.getCenter(new THREE.Vector3()).y;
+        bucketMinY = Math.min(bucketMinY, cy);
+        bucketMaxY = Math.max(bucketMaxY, cy);
+        anim.buckets.push({ mesh: o, cy });
       }
-      if (o.name === 'head_pulley') anim.rollers.push(makePivot(o));
-      // 正面机壳与观察窗半透明，让内部料斗上下运行清晰可见（剖视效果）
+      // 头轮/尾轮都做成可转动枢轴；新模型料斗直接可见，无需透明机壳处理
+      if (/^(head_pulley|tail_pulley)/.test(o.name)) anim.rollers.push(makePivot(o));
+      // 兼容带前壳/观察窗的旧模型：设为半透明以露出内部料斗
       if (/^(shell_front|window)/.test(o.name)) {
         o.material.transparent = true;
         o.material.opacity = /^window/.test(o.name) ? 0.16 : 0.42;
@@ -477,6 +738,8 @@ function setupAnimation(group, type) {
         o.material.needsUpdate = true;
       }
     });
+    anim.bucketMinY = isFinite(bucketMinY) ? bucketMinY : 1.6;
+    anim.bucketSpan = Math.max(0.5, (bucketMaxY - bucketMinY) || 5.2);
   } else if (type === 'unloader') {
     nodes.forEach(o => {
       if (/^wheel/.test(o.name)) anim.wheels.push(makePivot(o));
@@ -509,9 +772,11 @@ function applyStatus(state, pulse = 0) {
   ring.material.color.setHex(color);
   ring.material.opacity = (status === 'fault' || status === 'warning')
     ? 0.35 + 0.3 * pulse : (state.selected ? 0.9 : 0.28);
+  const fx = interiorFxVisible();
+  ring.visible = fx;
   label.element.className = 'label-tag l-' + status;
   if (label.element.firstChild) label.element.firstChild.style.background = STATUS_HEX[status] || '#94a3b8';
-  const show = status === 'warning' || status === 'fault';
+  const show = (status === 'warning' || status === 'fault') && fx;
   if (beam) {
     beam.visible = show;
     beam.material.color.setHex(color);
@@ -907,6 +1172,14 @@ document.getElementById('btn-roof').onclick = function () {
   this.classList.toggle('on', roofTransparent);
   this.title = '透视厂房：' + (roofTransparent ? '开' : '关');
 };
+// 透明玻璃方案默认即透视；按钮初始为“开”，点击后切换为实体模式
+if (FACADE_STYLE === 'T') {
+  roofTransparent = true;
+  document.body.classList.add('roof-open');
+  const roofBtn = document.getElementById('btn-roof');
+  roofBtn.classList.add('on');
+  roofBtn.title = '透视厂房：开';
+}
 document.getElementById('btn-bloom').onclick = function () {
   if (!composer) { toast('当前浏览器不支持后期效果', 'error'); return; }
   bloomOn = !bloomOn;
@@ -1009,7 +1282,7 @@ syncAnimUi();
 
 window.addEventListener('keydown', e => {
   if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
-  if (e.key >= '1' && e.key <= '4') goView(parseInt(e.key) - 1);
+  if (e.key >= '1' && e.key <= '5') goView(parseInt(e.key) - 1);
   else if (e.key === 'r' || e.key === 'R') goView(0);
   else if (e.key === 'i' || e.key === 'I') { tour.active ? stopTour() : startTour(); }
   else if (e.key === 'a' || e.key === 'A') animToggle.click();
@@ -1176,25 +1449,25 @@ function animate(now) {
     a.wheels.forEach(p => { p.rotation.z -= dt * ratio * 9; });
 
     if (a.grains.length) {
-      a.grainShift = (a.grainShift + dt * ratio * 1.1) % 5.15;
+      a.grainShift = (a.grainShift + dt * ratio * 1.1) % a.beltSpan;
       a.grains.forEach(g => {
         let x = g.cx - a.grainShift;
-        if (x < -3.0) x += 5.15;
-        g.mesh.position.x = x - g.cx;
+        if (x < a.beltMinX) x += a.beltSpan;
+        g.mesh.position.x = g.baseX + (x - g.cx);
       });
     }
     if (a.flow && a.flow.length) {
       const step = dt * ratio * 1.25;
       a.flow.forEach(m => {
         m.position.x -= step;
-        if (m.position.x < -2.88) m.position.x += 5.76;
+        if (m.position.x < a.beltMinX) m.position.x += a.beltSpan;
       });
     }
     if (a.buckets.length) {
-      a.bucketShift = (a.bucketShift + dt * ratio * 0.85) % 5.2;
+      a.bucketShift = (a.bucketShift + dt * ratio * 0.85) % a.bucketSpan;
       a.buckets.forEach(bk => {
-        let y = (bk.cy - 1.6 + a.bucketShift) % 5.2;
-        bk.mesh.position.y = (y + 1.6) - bk.cy;
+        let y = (bk.cy - a.bucketMinY + a.bucketShift) % a.bucketSpan;
+        bk.mesh.position.y = (y + a.bucketMinY) - bk.cy;
       });
     }
     if (a.plows.length) {
