@@ -6,7 +6,7 @@ async function loadDevices() {
   trDevices = await apiGet('/api/devices/all');
   const sel = document.getElementById('tr-device');
   sel.innerHTML = trDevices.map(d =>
-    `<option value="${d.id}">${esc(d.device_code)} · ${esc(d.device_name)}（${esc(d.warehouse)}）</option>`).join('');
+    `<option value="${d.id}">${esc(d.device_code)} · ${esc(d.device_name)}</option>`).join('');
   if (trDevices.length) sel.value = trDevices[0].id;
 }
 

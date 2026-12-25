@@ -18,8 +18,8 @@
     <option value="fault">故障</option>
     <option value="offline">离线</option>
   </select>
-  <button class="btn btn-primary btn-compact" id="btn-sample" data-roles="admin,operator" title="立即触发一次传感器采集">
-    <i data-ico="zap"></i>立即采集
+  <button class="icon-btn btn-primary" id="btn-sample" data-roles="admin,operator" title="立即采集" aria-label="立即采集">
+    <i data-ico="zap"></i>
   </button>
   <span class="spacer"></span>
   <span class="sync-hint" id="sensor-link"><i data-ico="wifi"></i><span>连接中…</span></span>
@@ -34,7 +34,7 @@
   <div class="flow-link"></div>
   <div class="flow-step">
     <span class="flow-ico"><i data-ico="router"></i></span>
-    <div><div class="flow-name">采集网关</div><div class="flow-val" id="flow-interval">-</div></div>
+    <div><div class="flow-name">网关</div><div class="flow-val" id="flow-interval">-</div></div>
   </div>
   <div class="flow-link"></div>
   <div class="flow-step">
@@ -44,7 +44,7 @@
   <div class="flow-link"></div>
   <div class="flow-step">
     <span class="flow-ico"><i data-ico="monitor"></i></span>
-    <div><div class="flow-name">三维 / 大屏</div><div class="flow-val" id="flow-last">-</div></div>
+    <div><div class="flow-name">展示端</div><div class="flow-val" id="flow-last">-</div></div>
   </div>
 </div>
 

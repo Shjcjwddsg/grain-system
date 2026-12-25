@@ -607,8 +607,7 @@ function renderDeviceList(devices) {
     <div class="dev-item" data-id="${d.id}">
       <span class="dev-dot" style="background:${STATUS_HEX[d.status]};box-shadow:0 0 8px ${STATUS_HEX[d.status]};"></span>
       <span class="dev-type" title="${escapeHtml(d.device_type_name)}"><i data-ico="${DEV_ICON[d.device_type] || 'box'}"></i></span>
-      <span class="dev-name">${escapeHtml(d.device_name)}<br><span class="dev-code">${d.device_code} · ${escapeHtml(d.warehouse)}</span></span>
-      <span class="dev-state" style="color:${STATUS_HEX[d.status]}">${STATUS_NAME[d.status]}</span>
+      <span class="dev-name" title="${escapeHtml(d.device_name)} · ${escapeHtml(d.warehouse)} · ${STATUS_NAME[d.status]}">${escapeHtml(d.device_name)}<br><span class="dev-code">${d.device_code}</span></span>
     </div>`).join('') : '<div class="dev-empty">没有匹配的设备</div>';
   if (window.applyIcons) window.applyIcons(el);
   el.querySelectorAll('.dev-item').forEach(item => {

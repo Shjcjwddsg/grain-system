@@ -23,13 +23,16 @@
     <button class="icon-btn btn-primary" id="btn-search" title="查询" aria-label="查询"><i data-ico="search"></i></button>
     <button class="icon-btn" id="btn-reset" title="重置" aria-label="重置"><i data-ico="rotate-ccw"></i></button>
     <span class="spacer"></span>
-    <button class="btn btn-primary btn-compact" id="btn-add" data-roles="admin,operator" title="登记告警"><i data-ico="plus"></i>登记</button>
+    <button class="icon-btn btn-primary" id="btn-add" data-roles="admin,operator" title="登记告警" aria-label="登记告警"><i data-ico="plus"></i></button>
   </div>
   <div class="table-wrap">
     <table class="data-table">
       <thead>
-      <tr><th>时间</th><th>编号</th><th>名称</th><th>类型</th><th>级别</th>
-        <th>内容</th><th>状态</th><th>处理</th><th class="th-ops"></th></tr>
+      <tr><th>时间</th><th>编号</th><th>名称</th><th>类型</th>
+        <th title="告警级别" aria-label="告警级别"><i data-ico="alert-triangle"></i></th>
+        <th>内容</th>
+        <th title="处理状态" aria-label="处理状态"><i data-ico="check-circle"></i></th>
+        <th>处理</th><th class="th-ops"></th></tr>
       </thead>
       <tbody id="tbody"><tr><td colspan="9" class="empty">加载中…</td></tr></tbody>
     </table>

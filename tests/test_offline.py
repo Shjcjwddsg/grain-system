@@ -594,3 +594,22 @@ def test_sensor_page(client):
     html = client.get('/sensors').data
     assert b'sensors.js' in html
     assert b'sensor-flow' in html
+
+
+# ---------------- UI 图标化精简 ----------------
+def test_ui_icon_rail_and_icon_headers(client):
+    """图标侧栏（data-label 悬停提示）+ 表头纯图标列"""
+    dash = client.get('/dashboard').data.decode('utf-8')
+    assert 'data-label="三维可视化监控"' in dash
+    assert 'aria-label="全屏数据大屏"' in dash
+    devs = client.get('/devices').data.decode('utf-8')
+    assert 'aria-label="额定速度"' in devs and 'data-ico="gauge"' in devs
+    recs = client.get('/records').data.decode('utf-8')
+    assert 'aria-label="转速"' in recs and 'aria-label="电流"' in recs
+
+
+def test_ui_icons_extended():
+    """图标库包含本次新增的图标：key / sunrise / sunset / radio / router / database"""
+    js = open(os.path.join(BASE_DIR, 'app', 'static', 'js', 'icons.js'), encoding='utf-8').read()
+    for name in ('key', 'sunrise', 'sunset', 'radio', 'router', 'database'):
+        assert "'%s':" % name in js, '图标库缺少 %s' % name

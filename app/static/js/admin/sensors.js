@@ -71,11 +71,10 @@ function renderCards() {
   grid.innerHTML = [...groups.values()].map(g => {
     const h = g.head;
     return `<div class="sensor-card">
-      <div class="s-head">
+      <div class="s-head" title="${esc(h.device_name)} · ${esc(h.device_status_name)}">
         <span class="s-dot" style="background:${h.device_status_color};box-shadow:0 0 6px ${h.device_status_color}"></span>
         <span class="s-code">${esc(h.device_code)}</span>
-        <span class="s-name" title="${esc(h.device_name)}">${esc(h.device_name)}</span>
-        <span class="s-devstate" style="color:${h.device_status_color}">${esc(h.device_status_name)}</span>
+        <span class="s-name">${esc(h.device_name)}</span>
       </div>
       <div class="s-values">
         ${g.items.map(x => `

@@ -22,7 +22,7 @@
     <button class="icon-btn btn-primary" id="btn-search" title="查询" aria-label="查询"><i data-ico="search"></i></button>
     <button class="icon-btn" id="btn-reset" title="重置" aria-label="重置"><i data-ico="rotate-ccw"></i></button>
     <span class="spacer"></span>
-    <button class="btn btn-primary btn-compact" id="btn-add" data-roles="admin,operator" title="新增设备"><i data-ico="plus"></i>新增</button>
+    <button class="icon-btn btn-primary" id="btn-add" data-roles="admin,operator" title="新增设备" aria-label="新增设备"><i data-ico="plus"></i></button>
     <a class="icon-btn" href="/viewer" target="_blank" title="三维监控" aria-label="三维监控"><i data-ico="box"></i></a>
   </div>
 
@@ -31,9 +31,12 @@
       <thead>
         <tr>
           <th>编号</th><th>名称</th><th>类型</th><th>型号</th><th>位置</th>
-          <th title="额定速度 m/min">额定</th><th title="最新温度 ℃">温度</th>
-          <th title="最新转速 m/min">转速</th><th>状态</th>
-          <th title="场景坐标 (X, Z)">坐标</th><th class="th-ops"></th>
+          <th title="额定速度 m/min" aria-label="额定速度"><i data-ico="gauge"></i></th>
+          <th title="最新温度 ℃" aria-label="最新温度"><i data-ico="thermometer"></i></th>
+          <th title="最新转速 m/min" aria-label="最新转速"><i data-ico="activity"></i></th>
+          <th>状态</th>
+          <th title="场景坐标 (X, Z)" aria-label="场景坐标"><i data-ico="map"></i></th>
+          <th class="th-ops"></th>
         </tr>
       </thead>
       <tbody id="tbody"><tr><td colspan="11" class="empty">加载中…</td></tr></tbody>

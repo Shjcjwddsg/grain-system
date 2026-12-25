@@ -19,15 +19,17 @@
     <button class="icon-btn btn-primary" id="btn-search" title="查询" aria-label="查询"><i data-ico="search"></i></button>
     <button class="icon-btn" id="btn-reset" title="重置" aria-label="重置"><i data-ico="rotate-ccw"></i></button>
     <span class="spacer"></span>
-    <button class="btn btn-primary btn-compact" id="btn-add" data-roles="admin,operator" title="录入运行数据"><i data-ico="plus"></i>录入</button>
+    <button class="icon-btn btn-primary" id="btn-add" data-roles="admin,operator" title="录入运行数据" aria-label="录入运行数据"><i data-ico="plus"></i></button>
   </div>
   <div class="table-wrap">
     <table class="data-table">
       <thead>
       <tr><th>时间</th><th>编号</th><th>名称</th>
-        <th title="转速/线速 m/min">转速</th>
-        <th title="温度 ℃">温度</th><th title="负载率 %">负载</th>
-        <th title="电机电流 A">电流</th><th>状态</th><th class="th-ops"></th></tr>
+        <th title="转速/线速 m/min" aria-label="转速"><i data-ico="gauge"></i></th>
+        <th title="温度 ℃" aria-label="温度"><i data-ico="thermometer"></i></th>
+        <th title="负载率 %" aria-label="负载"><i data-ico="percent"></i></th>
+        <th title="电机电流 A" aria-label="电流"><i data-ico="zap"></i></th>
+        <th>状态</th><th class="th-ops"></th></tr>
       </thead>
       <tbody id="tbody"><tr><td colspan="9" class="empty">加载中…</td></tr></tbody>
     </table>
